@@ -1,99 +1,64 @@
 /**
- * ProductDetail — full product detail layout for the /product/[slug] page.
- * Server component: composes PriceDisplay, StockBadge (server), and
- * AddToCartButton (client island) into a two-column product page layout.
+ * ProductDetail — composes the full /product/[slug] experience.
+ * Server component that orchestrates the gallery, buy box, accordion
+ * sections, related products, and reviews. Breadcrumbs are driven by
+ * the first product category when available.
  */
-import Image from "next/image";
 import type { SimpleProduct } from "@/types/product";
-import PriceDisplay from "./PriceDisplay";
-import StockBadge from "./StockBadge";
-import AddToCartButton from "./AddToCartButton";
+import Breadcrumbs, { type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
+import ProductGallery from "./ProductGallery";
+import ProductBuyBox from "./ProductBuyBox";
+import ProductAccordions from "./ProductAccordions";
+import RelatedProducts from "./RelatedProducts";
+import ProductReviews from "./ProductReviews";
 
 interface ProductDetailProps {
   product: SimpleProduct;
 }
 
 export default function ProductDetail({ product }: ProductDetailProps) {
+  const primaryCategory = product.productCategories.nodes[0];
+
+  const crumbs: BreadcrumbItem[] = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/shop" },
+  ];
+  if (primaryCategory) {
+    crumbs.push({
+      label: primaryCategory.name,
+      href: `/shop?category=${primaryCategory.slug}`,
+    });
+  }
+  crumbs.push({ label: product.name });
+
+  const galleryImages = product.galleryImages?.nodes ?? [];
+  const upsells = product.upsell?.nodes ?? [];
+  const related = product.related?.nodes ?? [];
+
   return (
-    <div className="container mx-auto px-4 py-16 md:py-20 max-w-6xl">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-start">
-        {/* Product image */}
-        <div className="relative aspect-square bg-brand-cream rounded-sm overflow-hidden border border-brand-bark/15">
-          {product.image ? (
-            <Image
-              src={product.image.sourceUrl}
-              alt={product.image.altText || product.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-brand-bark/50 text-sm">
-              No image available
-            </div>
-          )}
-        </div>
-
-        {/* Product info */}
-        <div className="space-y-6">
-          {/* Categories */}
-          {product.productCategories.nodes.length > 0 && (
-            <div className="flex flex-wrap gap-3">
-              {product.productCategories.nodes.map((cat) => (
-                <span key={cat.slug} className="eyebrow">
-                  {cat.name}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Name */}
-          <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-brand-bark">
-            {product.name}
-          </h1>
-
-          {/* Price + stock */}
-          <div className="flex items-center gap-4">
-            <PriceDisplay
-              price={product.price}
-              regularPrice={product.regularPrice}
-              salePrice={product.salePrice}
-              size="lg"
-            />
-            <StockBadge
-              status={product.stockStatus}
-              quantity={product.stockQuantity}
-            />
-          </div>
-
-          {/* Short description */}
-          {product.shortDescription && (
-            <div
-              className="text-brand-ink/80 leading-relaxed prose prose-sm max-w-none"
-              dangerouslySetInnerHTML={{ __html: product.shortDescription }}
-            />
-          )}
-
-          {/* Add to cart */}
-          <AddToCartButton
-            productId={product.databaseId}
-            productName={product.name}
-            stockStatus={product.stockStatus}
-          />
-
-          {/* Full description */}
-          {product.description && (
-            <div className="border-t rule pt-6">
-              <p className="eyebrow mb-3">Description</p>
-              <div
-                className="text-brand-ink/80 leading-relaxed prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{ __html: product.description }}
-              />
-            </div>
-          )}
-        </div>
+    <div className="container mx-auto px-4 py-10 md:py-12 max-w-6xl">
+      <div className="mb-8">
+        <Breadcrumbs items={crumbs} />
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-start">
+        <ProductGallery
+          mainImage={product.image}
+          galleryImages={galleryImages}
+          productName={product.name}
+        />
+        <ProductBuyBox product={product} />
+      </div>
+
+      <ProductAccordions product={product} />
+
+      <RelatedProducts
+        upsells={upsells}
+        related={related}
+        currentProductId={product.id}
+      />
+
+      <ProductReviews product={product} />
     </div>
   );
 }

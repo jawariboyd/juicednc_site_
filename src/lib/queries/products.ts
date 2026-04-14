@@ -1,3 +1,8 @@
+/**
+ * GraphQL queries and fragments for WooCommerce products.
+ * GET_PRODUCT is the full detail query — includes gallery, upsells,
+ * related, reviews, ratings, and the ACF "Product Details" group.
+ */
 import { gql } from "@apollo/client";
 
 // Fragment shared across list and detail views
@@ -45,6 +50,7 @@ export const GET_PRODUCTS = gql`
 `;
 
 export const GET_PRODUCT = gql`
+  ${PRODUCT_CARD_FRAGMENT}
   query GetProduct($slug: ID!) {
     product(id: $slug, idType: SLUG) {
       id
@@ -69,6 +75,59 @@ export const GET_PRODUCT = gql`
         salePrice
         stockStatus
         stockQuantity
+        averageRating
+        reviewCount
+        galleryImages {
+          nodes {
+            id
+            sourceUrl
+            altText
+          }
+        }
+        upsell {
+          nodes {
+            ...ProductCard
+          }
+        }
+        related {
+          nodes {
+            ...ProductCard
+          }
+        }
+        reviews {
+          edges {
+            rating
+            node {
+              id
+              date
+              content
+              author {
+                node {
+                  name
+                }
+              }
+            }
+          }
+        }
+        productDetails {
+          howToUse
+          benefits
+          ingredients {
+            nodes {
+              ... on Herb {
+                id
+                title
+                slug
+                featuredImage {
+                  node {
+                    sourceUrl
+                    altText
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

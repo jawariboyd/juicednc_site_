@@ -19,6 +19,8 @@ interface AddToCartButtonProps {
   productName: string;
   stockStatus: "IN_STOCK" | "OUT_OF_STOCK" | "ON_BACKORDER";
   disabled?: boolean;
+  /** Quantity to add. Defaults to 1 for list-view cards; detail page passes stepper value. */
+  quantity?: number;
 }
 
 export default function AddToCartButton({
@@ -26,6 +28,7 @@ export default function AddToCartButton({
   productName,
   stockStatus,
   disabled = false,
+  quantity = 1,
 }: AddToCartButtonProps) {
   const { dispatchCart, openCart } = useCart();
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export default function AddToCartButton({
   function handleAddToCart() {
     setError(null);
     addToCart({
-      variables: { productId, quantity: 1 },
+      variables: { productId, quantity: Math.max(1, quantity) },
       // Evaluate headers at call time so the session token is always fresh.
       // In Apollo Client v4, onCompleted/onError must be passed to the mutate
       // function (not the hook) to fire reliably.

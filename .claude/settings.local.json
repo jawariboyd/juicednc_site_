@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://juicednc.local/graphql)",
+      "Bash(curl -sS -X POST http://juicednc.local/graphql -H \"Content-Type: application/json\" -d '{\"query\":\"{ products\\(first:3\\){ nodes{ name slug ... on SimpleProduct{ price image{ sourceUrl } } } } }\"}')"
+    ]
+  }
+}

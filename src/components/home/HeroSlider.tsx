@@ -1,0 +1,184 @@
+/**
+ * HeroSlider — client-side carousel for the homepage hero.
+ *
+ * Owns the active-slide state, prev/next/dot controls, keyboard arrows,
+ * and autoplay (paused on hover/focus and when the OS requests reduced
+ * motion). Content slides crossfade; the decorative backdrop in Hero.tsx
+ * stays put so it doesn't flash between transitions.
+ */
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { cn } from "@/lib/utils/cn";
+
+export type HeroSlide = {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  headlineItalic: string;
+  subhead: string;
+  primary: { label: string; href: string };
+  secondary?: { label: string; href: string };
+};
+
+interface Props {
+  slides: HeroSlide[];
+  /** Autoplay interval in ms. 0 disables autoplay. */
+  interval?: number;
+}
+
+export default function HeroSlider({ slides, interval = 7000 }: Props) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const regionRef = useRef<HTMLDivElement>(null);
+  const count = slides.length;
+
+  const go = useCallback(
+    (next: number) => setActive(((next % count) + count) % count),
+    [count]
+  );
+  const prev = useCallback(() => go(active - 1), [active, go]);
+  const next = useCallback(() => go(active + 1), [active, go]);
+
+  // Autoplay — respects prefers-reduced-motion and hover/focus pause.
+  useEffect(() => {
+    if (!interval || count <= 1 || paused) return;
+    if (typeof window !== "undefined") {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
+    }
+    const id = window.setInterval(() => {
+      setActive((i) => (i + 1) % count);
+    }, interval);
+    return () => window.clearInterval(id);
+  }, [count, interval, paused]);
+
+  // Keyboard nav when focused
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
+    }
+  };
+
+  return (
+    <div
+      ref={regionRef}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured announcements"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="absolute inset-0 outline-none"
+    >
+      {/* Slides */}
+      {slides.map((slide, i) => {
+        const isActive = i === active;
+        return (
+          <div
+            key={slide.id}
+            aria-hidden={!isActive}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${count}`}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-500 ease-linear",
+              isActive ? "opacity-100" : "opacity-0 pointer-events-none"
+            )}
+          >
+            <div className="relative container mx-auto h-full px-6 flex items-center">
+              <div className="max-w-xl lg:max-w-2xl">
+                <p className="eyebrow mb-5 flex items-center gap-3 text-brand-green">
+                  <span className="inline-block w-8 h-px bg-brand-green" />
+                  {slide.eyebrow}
+                </p>
+                <h1 className="font-display text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.95] text-brand-bark">
+                  {slide.headline}
+                  <br />
+                  <span className="italic text-brand-green">{slide.headlineItalic}</span>
+                </h1>
+                <p className="mt-6 max-w-lg text-lg text-brand-bark/85 leading-relaxed">
+                  {slide.subhead}
+                </p>
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <Link
+                    href={slide.primary.href}
+                    className="group inline-flex items-center gap-3 bg-brand-gold hover:bg-brand-bark text-brand-cream px-8 py-4 text-sm font-semibold tracking-[0.2em] uppercase transition-colors rounded-full"
+                  >
+                    {slide.primary.label}
+                    <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-3 transition-transform group-hover:translate-x-1">
+                      <path d="M0 6h17M12 1l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                  {slide.secondary && (
+                    <Link
+                      href={slide.secondary.href}
+                      className="inline-flex items-center gap-2 text-sm font-semibold tracking-[0.18em] uppercase text-brand-bark border-b-2 border-brand-bark/40 hover:border-brand-green hover:text-brand-green pb-1 transition-colors"
+                    >
+                      {slide.secondary.label}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Prev / Next */}
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="Previous slide"
+            className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4">
+              <path d="M10 3 5 8l5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next slide"
+            className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4">
+              <path d="M6 3l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </>
+      )}
+
+      {/* Dots */}
+      {count > 1 && (
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2">
+          {slides.map((s, i) => {
+            const isActive = i === active;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                aria-current={isActive}
+                className={cn(
+                  "h-1.5 rounded-full transition-all",
+                  isActive ? "w-8 bg-brand-green" : "w-1.5 bg-brand-bark/30 hover:bg-brand-bark/60"
+                )}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

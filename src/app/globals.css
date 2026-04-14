@@ -1,26 +1,85 @@
+/**
+ * Juiced! global styles and design tokens.
+ * Aesthetic: modern neighborhood apothecary — warm, calm, editorial grocery.
+ */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--brand-paper);
+  --color-foreground: var(--brand-ink);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), ui-serif, Georgia, serif;
+
+  /* Brand palette — evolved for a warm grocery/apothecary feel */
+  --color-brand-green: #2d6a4f;
+  --color-brand-green-light: #52b788;
+  --color-brand-gold: #b7791f;
+  --color-brand-cream: #fdf8f0;
+  --color-brand-paper: #f5ecdc;
+  --color-brand-sage: #cfd9cb;
+  --color-brand-bark: #5c4033;
+  --color-brand-ink: #1f1a17;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --brand-paper: #f5ecdc;
+  --brand-ink: #1f1a17;
+}
+
+html,
+body {
+  background: var(--brand-paper);
+  color: var(--brand-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial defaults — display serif sets the tone */
+.font-display {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  letter-spacing: -0.015em;
+}
+
+/* Eyebrow label — grocery-shelf signage */
+.eyebrow {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-brand-bark);
+}
+
+/* Subtle paper grain used on hero / section backgrounds */
+.bg-grain {
+  background-image:
+    radial-gradient(rgba(92, 64, 51, 0.06) 1px, transparent 1px),
+    radial-gradient(rgba(92, 64, 51, 0.04) 1px, transparent 1px);
+  background-size: 6px 6px, 11px 11px;
+  background-position: 0 0, 3px 4px;
+}
+
+/* Hairline divider */
+.rule {
+  border-color: rgba(92, 64, 51, 0.18);
+}
+
+/* Hide scrollbars on horizontal rails while keeping scroll behavior */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Mobile nav reveal */
+@keyframes juiced-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes juiced-rise {
+  to { opacity: 1; transform: translateY(0); }
 }

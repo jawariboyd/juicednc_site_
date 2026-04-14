@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs ls:*)",
+      "Bash(npx tsc:*)",
+      "Bash(node -e \"const pkg = require\\('/Users/kayla/Desktop/juiced-storefront/node_modules/@apollo/experimental-nextjs-app-support/package.json'\\); console.log\\(pkg.exports ? Object.keys\\(pkg.exports\\) : 'no exports'\\); console.log\\('version:', pkg.version\\)\")",
+      "Bash(node -e \"const m = require\\('/Users/kayla/Desktop/juiced-storefront/node_modules/@apollo/experimental-nextjs-app-support/ssr'\\); console.log\\(Object.keys\\(m\\).filter\\(k => k.includes\\('use'\\) || k.includes\\('Use'\\) || k.includes\\('Query'\\) || k.includes\\('Mutation'\\)\\)\\)\")",
+      "Bash(python3 -c \"import json,sys; p=json.load\\(sys.stdin\\); print\\('version:', p.get\\('version'\\)\\); exp = p.get\\('exports', {}\\); hooks = [k for k in exp if 'react' in k.lower\\(\\)]; print\\('react exports:', hooks[:10]\\)\")",
+      "Bash(node -e ':*)",
+      "Bash(ls /Users/kayla/Desktop/juiced-storefront/node_modules/@apollo/client/*.d.ts)",
+      "Bash(grep -l \"useMutation\" /Users/kayla/Desktop/juiced-storefront/node_modules/@apollo/client/*.d.ts)",
+      "Bash(python3 -c \"import json,sys; p=json.load\\(sys.stdin\\); print\\('rxjs version:', p.get\\('version'\\)\\)\")",
+      "Bash(node -e \"const {Observable} = require\\('@apollo/client'\\); const obs = new Observable\\(\\(\\)=>{}\\); console.log\\(typeof obs.pipe\\)\")",
+      "Bash(node -e \"const pkg = require\\('./node_modules/@apollo/client/package.json'\\); console.log\\(pkg.version\\)\")",
+      "Bash(ls /Users/kayla/Desktop/juiced-storefront/.env*)",
+      "Bash(npm run:*)",
+      "Bash(curl -sS -X POST http://juicednc.local/graphql -H \"Content-Type: application/json\" -d '{\"query\":\"{ cart{ subtotal total contents{ nodes{ key quantity } } } }\"}')",
+      "Bash(curl -sS -X POST http://juicednc.local/graphql -H 'Content-Type: application/json' -d '{\"query\":\"query\\($slug:ID!\\){ product\\(id:$slug,idType:SLUG\\){ id slug name ... on SimpleProduct{ price stockStatus } } }\",\"variables\":{\"slug\":\"herb\"}}')",
+      "Bash(curl -sS -o /dev/null -w 'try __TRACKED_VAR__: %{http_code}\\\\n' http://localhost:3000/)",
+      "Bash(break)",
+      "Bash(npm install:*)"
+    ],
+    "additionalDirectories": [
+      "/Users/kayla/Desktop/juiced-storefront/.claude",
+      "/Users/kayla/Desktop/juiced-storefront/src/app/product"
+    ]
+  }
+}

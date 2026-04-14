@@ -13,6 +13,7 @@ import type { SimpleProduct } from "@/types/product";
 import PriceDisplay from "./PriceDisplay";
 import StockBadge from "./StockBadge";
 import AddToCartButton from "./AddToCartButton";
+import ProductBuyBoxAccordions from "./ProductBuyBoxAccordions";
 import QuantityStepper from "@/components/ui/QuantityStepper";
 import StarRating from "@/components/ui/StarRating";
 
@@ -89,6 +90,8 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
         stockStatus={product.stockStatus}
         quantity={quantity}
       />
+
+      <ProductBuyBoxAccordions product={product} />
 
       <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t rule text-xs text-brand-bark/75">
         <TrustCue

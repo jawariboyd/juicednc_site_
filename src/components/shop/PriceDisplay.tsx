@@ -19,9 +19,9 @@ interface PriceDisplayProps {
 }
 
 const sizeClasses = {
-  sm: "text-sm",
+  sm: "text-lg font-bold",
   md: "text-base",
-  lg: "text-2xl font-display tracking-tight",
+  lg: "text-4xl md:text-5xl font-display tracking-tight",
 };
 
 export default function PriceDisplay({

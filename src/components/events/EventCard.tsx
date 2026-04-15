@@ -7,11 +7,18 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Event } from "@/types/event";
 import { formatTime, formatDateOnly } from "@/lib/utils/format";
+import { resolveUpcomingDate } from "@/lib/utils/event-dates";
 
 interface EventCardProps {
   event: Event;
   /** Set to true for the first ~4 cards to prioritize LCP image loading. */
   priority?: boolean;
+  /**
+   * ISO datetime string of the specific occurrence this card represents.
+   * When omitted, the card falls back to the event's next upcoming occurrence.
+   * Used by expanded views that render one card per recurring occurrence.
+   */
+  occurrenceIso?: string;
 }
 
 /** Fallback graphic shown when an event has no featured image. */
@@ -37,14 +44,26 @@ function CalendarPlaceholder() {
   );
 }
 
-export default function EventCard({ event, priority = false }: EventCardProps) {
+export default function EventCard({ event, priority = false, occurrenceIso }: EventCardProps) {
   const fields = event.eventFields;
   const start = formatTime(fields?.startTime);
   const end = formatTime(fields?.endTime);
   const timeRange = start && end ? `${start} – ${end}` : start;
-  // One-off events display their date; recurring events show only the time range
-  // (the WeeklySchedule parent renders a day-of-week heading for those).
-  const dateLabel = fields?.eventDate ? formatDateOnly(fields.eventDate) : null;
+  // One-offs show their explicit date. Recurring events also show the next
+  // concrete occurrence alongside an "Every {day}" cadence label so readers
+  // know both when it repeats and the upcoming instance.
+  const isRecurring = !fields?.eventDate && !!fields?.dayOfWeek;
+  const occurrenceDate = occurrenceIso ? new Date(occurrenceIso) : resolveUpcomingDate(event);
+  const dateLabel = fields?.eventDate
+    ? formatDateOnly(fields.eventDate)
+    : occurrenceDate
+    ? formatDateOnly(
+        `${occurrenceDate.getFullYear()}-${String(occurrenceDate.getMonth() + 1).padStart(2, "0")}-${String(
+          occurrenceDate.getDate(),
+        ).padStart(2, "0")}`,
+      )
+    : null;
+  const cadenceLabel = isRecurring ? `Every ${fields!.dayOfWeek}` : null;
 
   return (
     <article className="group flex flex-col rounded-lg overflow-hidden border border-gray-200 hover:border-brand-green transition-colors bg-white">
@@ -55,7 +74,7 @@ export default function EventCard({ event, priority = false }: EventCardProps) {
               src={event.featuredImage.node.sourceUrl}
               alt={event.featuredImage.node.altText || event.title}
               fill
-              className="object-contain group-hover:scale-105 transition-transform duration-300"
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               priority={priority}
             />
@@ -86,10 +105,14 @@ export default function EventCard({ event, priority = false }: EventCardProps) {
           {event.title}
         </Link>
 
-        {(dateLabel || timeRange) && (
+        {(dateLabel || timeRange || cadenceLabel) && (
           <p className="text-sm text-brand-green font-medium">
+            {cadenceLabel}
+            {cadenceLabel && dateLabel && <span className="text-gray-400"> · </span>}
             {dateLabel}
-            {dateLabel && timeRange && <span className="text-gray-400"> · </span>}
+            {(cadenceLabel || dateLabel) && timeRange && (
+              <span className="text-gray-400"> · </span>
+            )}
             {timeRange}
           </p>
         )}

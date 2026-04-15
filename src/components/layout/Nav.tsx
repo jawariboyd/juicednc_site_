@@ -84,10 +84,19 @@ export default function Nav() {
       {isMenuOpen && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 top-[calc(theme(spacing.20)+theme(spacing.9))] bottom-0 z-30 bg-brand-paper bg-grain md:hidden animate-[juiced-fade-in_200ms_ease-out]"
+          className="fixed inset-0 z-50 bg-brand-paper bg-grain md:hidden animate-[juiced-fade-in_200ms_ease-out] overflow-y-auto"
           style={{ animationFillMode: "both" }}
         >
-          <ul className="px-6 py-10 flex flex-col gap-1">
+          <button
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Close navigation menu"
+            className="absolute top-5 right-5 p-2 text-brand-bark hover:text-brand-green transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-7 h-7">
+              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+            </svg>
+          </button>
+          <ul className="px-6 pt-20 pb-10 flex flex-col gap-1">
             {NAV_LINKS.map(({ href, label }, i) => {
               const active = isActive(href);
               return (

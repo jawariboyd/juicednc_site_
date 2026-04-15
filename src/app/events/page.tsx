@@ -7,8 +7,9 @@ import type { Metadata } from "next";
 import { getClient } from "@/lib/apollo/client";
 import { GET_EVENTS, GET_EVENT_CATEGORIES } from "@/lib/queries/events";
 import type { EventsQueryResult, Event } from "@/types/event";
-import WeeklySchedule from "@/components/events/WeeklySchedule";
+import EventsViews from "@/components/events/EventsViews";
 import EventFilterBar from "@/components/events/EventFilterBar";
+import { expandOccurrences } from "@/lib/utils/event-dates";
 
 export const revalidate = 3600;
 
@@ -81,7 +82,13 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         />
       </div>
 
-      <WeeklySchedule events={events} />
+      <EventsViews
+        events={events}
+        occurrences={expandOccurrences(events, 6).map((o) => ({
+          iso: o.iso,
+          eventId: o.event.id,
+        }))}
+      />
     </div>
   );
 }

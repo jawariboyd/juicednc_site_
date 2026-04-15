@@ -66,6 +66,72 @@ export function resolveUpcomingDate(event: Event, now: Date = new Date()): Date 
   return null;
 }
 
+export interface Occurrence {
+  event: Event;
+  /** ISO datetime string — safe to pass across the server→client boundary. */
+  iso: string;
+}
+
+/** YYYY-MM-DD in local time from a Date. */
+function toIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Expands events into concrete occurrences over a time window.
+ *
+ * One-off events (with eventDate) contribute a single occurrence if that date
+ * falls within the window. Recurring events (dayOfWeek, no eventDate) emit one
+ * occurrence per week over `monthsAhead` months starting from today.
+ */
+export function expandOccurrences(
+  events: Event[],
+  monthsAhead = 6,
+  now: Date = new Date(),
+): Occurrence[] {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth() + monthsAhead, now.getDate());
+  const out: Occurrence[] = [];
+
+  for (const event of events) {
+    const fields = event.eventFields;
+    if (!fields) continue;
+    const [hour, minute] = parseTime(fields.startTime);
+
+    if (fields.eventDate) {
+      const base = parseLocalDate(fields.eventDate);
+      if (!base) continue;
+      base.setHours(hour, minute, 0, 0);
+      if (base >= now && base <= end) {
+        out.push({ event, iso: base.toISOString() });
+      }
+      continue;
+    }
+
+    if (fields.dayOfWeek && fields.dayOfWeek in DAY_INDEX) {
+      const targetDow = DAY_INDEX[fields.dayOfWeek];
+      const cursor = new Date(start);
+      const offset = (targetDow - cursor.getDay() + 7) % 7;
+      cursor.setDate(cursor.getDate() + offset);
+      cursor.setHours(hour, minute, 0, 0);
+      while (cursor <= end) {
+        if (cursor >= now) {
+          out.push({ event, iso: cursor.toISOString() });
+        }
+        cursor.setDate(cursor.getDate() + 7);
+      }
+    }
+  }
+
+  out.sort((a, b) => a.iso.localeCompare(b.iso));
+  return out;
+}
+
+export { toIsoDate };
+
 /**
  * Sorts events ascending by their next upcoming occurrence, dropping any
  * events that have no resolvable upcoming date.

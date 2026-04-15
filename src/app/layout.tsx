@@ -1,5 +1,5 @@
 /**
- * Root layout — wraps every page in the Juiced! storefront.
+ * Root layout — wraps every page in the Juiced! site.
  *
  * Fonts: Fraunces (display serif, warm humanist) + Inter Tight (body sans).
  * Exposed as CSS variables consumed in globals.css.

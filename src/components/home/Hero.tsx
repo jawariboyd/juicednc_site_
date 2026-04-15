@@ -102,8 +102,8 @@ export default function Hero() {
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" className="w-6 h-6"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-4 2-6 5-10Z"/><path d="M12 13v-4"/></svg>
               ),
-              title: "Free local pickup",
-              desc: "Order online, skip the line",
+              title: "Open daily",
+              desc: "Stop in any day of the week",
             },
             {
               icon: (

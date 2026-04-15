@@ -1,6 +1,6 @@
 /**
- * SEO utilities for the Juiced! storefront.
- * Provides HTML stripping, JSON-LD structured data builders for Product and herb Article schemas.
+ * SEO utilities for the Juiced! site.
+ * Provides HTML stripping and JSON-LD structured data builders for Herb and Event schemas.
  */
 import type { Herb } from "@/types/herb";
 import type { Event } from "@/types/event";

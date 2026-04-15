@@ -23,7 +23,7 @@ export default function EventDetail({ event }: EventDetailProps) {
               alt={event.featuredImage.node.altText || event.title}
               width={800}
               height={1200}
-              className="w-auto h-auto max-h-[50vh] max-w-full object-contain"
+              className="w-full h-auto object-contain"
               sizes="(max-width: 768px) 100vw, 50vw"
               priority
             />

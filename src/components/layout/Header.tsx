@@ -24,7 +24,7 @@ export default function Header() {
          
           </div>
           <p className="hidden sm:block uppercase tracking-[0.2em] text-[0.66rem]">
-            Free local pickup· Shipping nationwide
+            Open daily · Two Raleigh locations
           </p>
           <div className="flex items-center gap-5 text-brand-cream/90">
             <Link href="/events" className="hidden md:inline uppercase tracking-[0.16em] hover:text-white transition-colors">

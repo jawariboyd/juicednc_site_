@@ -91,7 +91,7 @@ function HomeEventCard({
       <div className="mt-auto pt-6 flex items-end justify-between gap-4">
         <div className="text-xs text-brand-bark/70 leading-relaxed">
           <p className="uppercase tracking-[0.18em]">
-            {weekday}
+            {isRecurring ? `Every ${weekday}` : weekday}
             {time && <> · {time}</>}
           </p>
           <p className="mt-1">{location}</p>

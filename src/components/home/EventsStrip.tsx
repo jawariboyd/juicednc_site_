@@ -1,29 +1,46 @@
 /**
  * EventsStrip — homepage community/events section.
  *
- * Desktop: 3-up card row with a featured large card on the left.
- * Mobile: horizontal snap-scroll rail so glance-and-scroll feels natural.
- * Data is currently hardcoded in `events.data.ts`.
+ * Async server component: fetches live events from the WP Event CPT via WPGraphQL,
+ * resolves each to a concrete next-upcoming date (handles both one-offs and weekly
+ * recurring events), and renders the first 5 in an asymmetric grid.
+ *
+ * Desktop: 3-up grid with a featured large card on the left.
+ * Mobile: horizontal snap-scroll rail.
  */
 import Link from "next/link";
-import { UPCOMING_EVENTS } from "./events.data";
-import type { StoreEvent } from "@/types/event";
+import { getClient } from "@/lib/apollo/client";
+import { GET_EVENTS } from "@/lib/queries/events";
+import type { Event, EventsQueryResult } from "@/types/event";
+import { resolveUpcomingDate, sortByUpcoming } from "@/lib/utils/event-dates";
+import { formatTime } from "@/lib/utils/format";
+import { stripHtml } from "@/lib/utils/seo";
 
-function formatDateParts(iso: string) {
-  const d = new Date(iso);
-  return {
-    month: d.toLocaleString("en-US", { month: "short" }).toUpperCase(),
-    day: d.getDate().toString().padStart(2, "0"),
-    weekday: d.toLocaleString("en-US", { weekday: "long" }),
-    time: d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit" }),
-  };
-}
+function HomeEventCard({
+  event,
+  featured = false,
+}: {
+  event: Event;
+  featured?: boolean;
+}) {
+  const fields = event.eventFields;
+  const when = resolveUpcomingDate(event);
+  // Callers already filtered via sortByUpcoming, so `when` is always non-null
+  // here — but guard for type-safety.
+  if (!when) return null;
 
-function EventCard({ event, featured = false }: { event: StoreEvent; featured?: boolean }) {
-  const { month, day, weekday, time } = formatDateParts(event.date);
+  const isRecurring = !fields?.eventDate && !!fields?.dayOfWeek;
+  const month = when.toLocaleString("en-US", { month: "short" }).toUpperCase();
+  const day = when.getDate().toString().padStart(2, "0");
+  const weekday = when.toLocaleString("en-US", { weekday: "long" });
+  const time = formatTime(fields?.startTime);
+  const location = fields?.location ?? "The Shop";
+  const tag = event.eventCategories.nodes[0]?.name.toLowerCase();
+  const summary = stripHtml(event.excerpt);
+
   return (
     <Link
-      href={event.href ?? "/events"}
+      href={`/events/${event.slug}`}
       className={`group relative flex flex-col bg-brand-cream border rule hover:border-brand-green transition-colors ${
         featured ? "md:row-span-2 p-8 md:p-10" : "p-6 md:p-7"
       }`}
@@ -32,15 +49,26 @@ function EventCard({ event, featured = false }: { event: StoreEvent; featured?: 
       <div className="flex items-start justify-between gap-4 mb-6">
         <div className="flex items-baseline gap-3 font-display">
           <span className="text-brand-green text-sm tracking-[0.2em]">{month}</span>
-          <span className={`text-brand-bark leading-none ${featured ? "text-7xl md:text-8xl" : "text-5xl"}`}>
+          <span
+            className={`text-brand-bark leading-none ${
+              featured ? "text-7xl md:text-8xl" : "text-5xl"
+            }`}
+          >
             {day}
           </span>
         </div>
-        {event.tag && (
-          <span className="eyebrow px-2 py-1 border rule text-brand-green border-brand-green/40">
-            {event.tag}
-          </span>
-        )}
+        <div className="flex flex-col items-end gap-1">
+          {tag && (
+            <span className="eyebrow px-2 py-1 border rule text-brand-green border-brand-green/40">
+              {tag}
+            </span>
+          )}
+          {isRecurring && (
+            <span className="eyebrow px-2 py-1 text-brand-bark/60 border rule border-brand-bark/20">
+              Weekly
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Title */}
@@ -53,23 +81,32 @@ function EventCard({ event, featured = false }: { event: StoreEvent; featured?: 
       </h3>
 
       {/* Summary (featured only has room) */}
-      {featured && (
+      {featured && summary && (
         <p className="mt-4 text-brand-bark/75 leading-relaxed max-w-md">
-          {event.summary}
+          {summary}
         </p>
       )}
 
       {/* Meta */}
-      <div className={`mt-auto pt-6 flex items-end justify-between gap-4 ${featured ? "" : ""}`}>
+      <div className="mt-auto pt-6 flex items-end justify-between gap-4">
         <div className="text-xs text-brand-bark/70 leading-relaxed">
-          <p className="uppercase tracking-[0.18em]">{weekday} · {time}</p>
-          <p className="mt-1">{event.location}</p>
+          <p className="uppercase tracking-[0.18em]">
+            {weekday}
+            {time && <> · {time}</>}
+          </p>
+          <p className="mt-1">{location}</p>
         </div>
         <span
           aria-hidden="true"
           className="inline-flex items-center justify-center w-9 h-9 rounded-full border rule text-brand-bark group-hover:bg-brand-green group-hover:text-white group-hover:border-brand-green transition-colors"
         >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" className="w-4 h-4">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            className="w-4 h-4"
+          >
             <path d="M2 8h11M9 3l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
@@ -78,8 +115,15 @@ function EventCard({ event, featured = false }: { event: StoreEvent; featured?: 
   );
 }
 
-export default function EventsStrip() {
-  const [featured, ...rest] = UPCOMING_EVENTS;
+export default async function EventsStrip() {
+  const result = await getClient().query<EventsQueryResult>({
+    query: GET_EVENTS,
+    variables: { first: 100 },
+  });
+
+  const all = result.data?.events.nodes ?? [];
+  const upcoming = sortByUpcoming(all).slice(0, 5);
+  const [featured, ...rest] = upcoming;
 
   return (
     <section className="relative bg-brand-sage/50 border-b rule">
@@ -92,7 +136,8 @@ export default function EventsStrip() {
               This season at the shop
             </p>
             <h2 className="font-display text-4xl md:text-5xl text-brand-bark leading-[1.05]">
-              Come in, sit down, <span className="italic text-brand-green">learn a thing.</span>
+              Come in, sit down,{" "}
+              <span className="italic text-brand-green">learn a thing.</span>
             </h2>
           </div>
           <Link
@@ -103,22 +148,32 @@ export default function EventsStrip() {
           </Link>
         </div>
 
-        {/* Mobile: horizontal snap rail */}
-        <div className="md:hidden -mx-6 px-6 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
-          {UPCOMING_EVENTS.slice(0, 5).map((ev) => (
-            <div key={ev.id} className="snap-start shrink-0 w-[82%]">
-              <EventCard event={ev} />
+        {upcoming.length === 0 ? (
+          <div className="border rule bg-brand-cream/60 py-12 text-center">
+            <p className="text-brand-bark/70">
+              No events scheduled — check back soon.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile: horizontal snap rail */}
+            <div className="md:hidden -mx-6 px-6 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
+              {upcoming.map((ev) => (
+                <div key={ev.id} className="snap-start shrink-0 w-[82%]">
+                  <HomeEventCard event={ev} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* Desktop: asymmetric grid — one featured tall + 4 small */}
-        <div className="hidden md:grid grid-cols-3 grid-rows-2 gap-5">
-          <EventCard event={featured} featured />
-          {rest.slice(0, 4).map((ev) => (
-            <EventCard key={ev.id} event={ev} />
-          ))}
-        </div>
+            {/* Desktop: asymmetric grid — one featured tall + up to 4 small */}
+            <div className="hidden md:grid grid-cols-3 grid-rows-2 gap-5">
+              <HomeEventCard event={featured} featured />
+              {rest.slice(0, 4).map((ev) => (
+                <HomeEventCard key={ev.id} event={ev} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

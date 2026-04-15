@@ -83,7 +83,7 @@ export default async function HomePage() {
       <BestSellers products={products} connectionError={connectionError} />
       <EventsStrip />
       <FeaturedProducts products={products} connectionError={connectionError} />
-      <HerbLibraryTeaser herbs={herbs} />
+      {/* <HerbLibraryTeaser herbs={herbs} /> */}
       <InstagramFeed />
       <VisitBlock ratings={locationRatings} />
       <GoogleReviewsSection places={places} />

@@ -67,9 +67,9 @@ export default function Footer() {
           <div className="pt-2">
             <p className="eyebrow mb-2">Store hours</p>
             <dl className="text-sm text-brand-bark/80 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              <dt>Mon–Fri</dt><dd>10 – 6</dd>
-              <dt>Saturday</dt><dd>10 – 7</dd>
-              <dt>Sunday</dt><dd>11 – 4</dd>
+              <dt>Mon–Fri</dt><dd>7AM – 7PM</dd>
+              <dt>Saturday</dt><dd>7AM – 7PM</dd>
+              <dt>Sunday</dt><dd>Closed</dd>
             </dl>
           </div>
         </div>
@@ -103,16 +103,16 @@ export default function Footer() {
         <div>
           <p className="eyebrow mb-4">Visit</p>
           <address className="not-italic text-sm text-brand-bark/80 space-y-1 leading-relaxed">
-            <p>121 Front Street</p>
-            <p>Wilmington, NC 28401</p>
+            <p>3301 Rock Quarry Rd</p>
+            <p>Raleigh, NC 27610</p>
             <p className="pt-2">
-              <a href="tel:+19105550134" className="hover:text-brand-green transition-colors">
-                (910) 555-0134
+              <a href="tel:+19198920327" className="hover:text-brand-green transition-colors">
+                (919) 892-0327
               </a>
             </p>
             <p>
-              <a href="mailto:hello@juiced.shop" className="hover:text-brand-green transition-colors">
-                hello@juiced.shop
+              <a href="mailto:support@juicednc.com" className="hover:text-brand-green transition-colors">
+                support@juicednc.com
               </a>
             </p>
           </address>
@@ -129,11 +129,11 @@ export default function Footer() {
 
       <div className="border-t rule">
         <div className="container mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-brand-bark/60">
-          <p>© {year} Juiced! Made with care in Wilmington.</p>
+          <p>© {year} Juiced! Made with care in Raleigh.</p>
           <p className="flex items-center gap-4">
             <Link href="/privacy" className="hover:text-brand-green transition-colors">Privacy</Link>
             <Link href="/terms" className="hover:text-brand-green transition-colors">Terms</Link>
-            <span className="italic font-display text-brand-bark/50">est. 2019</span>
+            <span className="italic font-display text-brand-bark/50">est. 2026</span>
           </p>
         </div>
       </div>

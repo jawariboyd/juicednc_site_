@@ -24,7 +24,7 @@ const SLIDES: HeroSlide[] = [
   },
   {
     id: "herb-library",
-    eyebrow: "For the curious · Est. 2019",
+    eyebrow: "For the curious · Est. 2026",
     headline: "Every herb we carry,",
     headlineItalic: "explained plainly.",
     subhead:

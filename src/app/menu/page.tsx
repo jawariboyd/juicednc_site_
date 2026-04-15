@@ -17,7 +17,7 @@ import { LOCATIONS } from "@/lib/locations";
 import MenuSection, {
   type MenuSectionGroup,
 } from "@/components/menu/MenuSection";
-import MenuJumpNav from "@/components/menu/MenuJumpNav";
+import MenuFilterable from "@/components/menu/MenuFilterable";
 import DeliveryLinks from "@/components/visit/DeliveryLinks";
 
 export const revalidate = 3600;
@@ -25,7 +25,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Menu",
   description:
-    "Browse the Juiced! menu — cold-pressed juices, blended smoothies, acai bowls, wellness shots, and herbal teas.",
+    "Browse the Juiced! menu — cold-pressed juices, blended smoothies, wellness shots, and herbal teas.",
 };
 
 export default async function MenuPage() {
@@ -83,17 +83,13 @@ export default async function MenuPage() {
       </div>
 
       {groups.length > 0 ? (
-        <>
-          <div className="container mx-auto px-4 mt-8 md:mt-10">
-            <MenuJumpNav sections={sectionNav} />
-          </div>
-
-          <div className="container mx-auto px-4 mt-10 md:mt-14 space-y-12 md:space-y-16">
+        <div id="menu-top" className="scroll-mt-32">
+          <MenuFilterable sections={sectionNav}>
             {groups.map((group, i) => (
               <MenuSection key={group.slug} section={group} sectionIndex={i} />
             ))}
-          </div>
-        </>
+          </MenuFilterable>
+        </div>
       ) : (
         <div className="container mx-auto px-4 py-20 text-center text-brand-bark/70">
           <p className="italic">Menu items coming soon — check back shortly.</p>

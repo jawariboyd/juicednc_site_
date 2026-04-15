@@ -47,6 +47,14 @@ export default function MenuJumpNav({ sections }: MenuJumpNavProps) {
       className="sticky top-[72px] z-30 -mx-4 md:-mx-0 bg-brand-paper/85 backdrop-blur border-b rule"
     >
       <ul className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3">
+        <li className="shrink-0">
+          <a
+            href="#menu-top"
+            className="inline-block px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] border rule transition-colors bg-white text-brand-bark border-brand-bark/20 hover:border-brand-green hover:text-brand-green"
+          >
+            All
+          </a>
+        </li>
         {sections.map((s) => {
           const active = s.slug === activeSlug;
           return (

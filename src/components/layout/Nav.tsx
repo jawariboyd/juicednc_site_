@@ -6,20 +6,46 @@
  */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
+import { LOCATIONS } from "@/lib/locations";
 
 const NAV_LINKS = [
+  { href: "/menu", label: "Menu" },
   { href: "/herbs", label: "Library" },
   { href: "/events", label: "Events" },
   { href: "/visit", label: "Visit" },
 ];
 
+interface OrderLink {
+  service: "DoorDash" | "Uber Eats";
+  location: string;
+  href: string;
+}
+
+/** Flatten LOCATIONS into per-service per-location order links. */
+function getOrderLinks(): OrderLink[] {
+  const out: OrderLink[] = [];
+  for (const loc of LOCATIONS) {
+    if (loc.doorDashUrl) {
+      out.push({ service: "DoorDash", location: loc.label, href: loc.doorDashUrl });
+    }
+    if (loc.uberEatsUrl) {
+      out.push({ service: "Uber Eats", location: loc.label, href: loc.uberEatsUrl });
+    }
+  }
+  return out;
+}
+
 export default function Nav() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOrderOpen, setIsOrderOpen] = useState(false);
+  const [isMobileOrderOpen, setIsMobileOrderOpen] = useState(false);
+  const orderRef = useRef<HTMLLIElement | null>(null);
+  const orderLinks = getOrderLinks();
 
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? "hidden" : "";
@@ -27,6 +53,23 @@ export default function Nav() {
       document.body.style.overflow = "";
     };
   }, [isMenuOpen]);
+
+  // Close the desktop Order dropdown on outside click or Escape.
+  useEffect(() => {
+    if (!isOrderOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (!orderRef.current?.contains(e.target as Node)) setIsOrderOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOrderOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isOrderOpen]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -58,6 +101,71 @@ export default function Nav() {
             </li>
           );
         })}
+
+        {orderLinks.length > 0 && (
+          <li ref={orderRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsOrderOpen((o) => !o)}
+              aria-expanded={isOrderOpen}
+              aria-haspopup="true"
+              className="relative py-3 text-xs font-semibold tracking-[0.18em] uppercase text-brand-bark hover:text-brand-green transition-colors flex items-center gap-1"
+            >
+              Order
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+                className={cn(
+                  "w-3 h-3 transition-transform",
+                  isOrderOpen ? "rotate-180" : "rotate-0"
+                )}
+              >
+                <path d="M3 5l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {isOrderOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-1 w-64 bg-white border rule shadow-lg z-50"
+              >
+                {Array.from(new Set(orderLinks.map((l) => l.service))).map(
+                  (service) => {
+                    return (
+                      <div key={service} className="py-2 border-b rule last:border-b-0">
+                        <div className="px-3 pb-1">
+                          <p className="text-[10px] uppercase tracking-[0.18em] text-brand-bark/55">
+                            {service}
+                          </p>
+                        </div>
+                        <ul>
+                          {orderLinks
+                            .filter((l) => l.service === service)
+                            .map((l) => (
+                              <li key={`${l.service}-${l.location}`}>
+                                <a
+                                  href={l.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setIsOrderOpen(false)}
+                                  className="block px-3 py-2 text-sm text-brand-bark hover:bg-brand-cream hover:text-brand-green transition-colors"
+                                  role="menuitem"
+                                >
+                                  {l.location}
+                                </a>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            )}
+          </li>
+        )}
       </ul>
 
       {/* Mobile hamburger */}
@@ -118,6 +226,66 @@ export default function Nav() {
                 </li>
               );
             })}
+            {orderLinks.length > 0 && (
+              <li
+                className="opacity-0 translate-y-2 animate-[juiced-rise_420ms_ease-out_forwards]"
+                style={{ animationDelay: `${80 + NAV_LINKS.length * 60}ms` }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setIsMobileOrderOpen((o) => !o)}
+                  aria-expanded={isMobileOrderOpen}
+                  className="w-full flex items-center justify-between py-4 font-display text-4xl border-b rule text-brand-bark"
+                >
+                  <span>Order</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                    className={cn(
+                      "w-6 h-6 transition-transform",
+                      isMobileOrderOpen ? "rotate-180" : "rotate-0"
+                    )}
+                  >
+                    <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                {isMobileOrderOpen && (
+                  <div className="py-3 space-y-4 border-b rule">
+                    {Array.from(new Set(orderLinks.map((l) => l.service))).map(
+                      (service) => {
+                        return (
+                          <div key={service}>
+                            <p className="text-xs uppercase tracking-[0.18em] text-brand-bark/55 mb-1">
+                              {service}
+                            </p>
+                            <ul className="pl-1">
+                              {orderLinks
+                                .filter((l) => l.service === service)
+                                .map((l) => (
+                                  <li key={`${l.service}-${l.location}`}>
+                                    <a
+                                      href={l.href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={() => setIsMenuOpen(false)}
+                                      className="block py-2 text-lg text-brand-bark hover:text-brand-green transition-colors"
+                                    >
+                                      {l.location}
+                                    </a>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        );
+                      }
+                    )}
+                  </div>
+                )}
+              </li>
+            )}
           </ul>
           <div className="px-6 mt-8">
             <p className="eyebrow mb-2">Visit us</p>

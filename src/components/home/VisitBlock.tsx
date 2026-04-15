@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LOCATIONS, type Location } from "@/lib/locations";
 import StarRating from "@/components/ui/StarRating";
+import DeliveryLinks from "@/components/visit/DeliveryLinks";
 
 /**
  * Keyed by Place ID. Each entry is the cached Google Places rating summary
@@ -240,6 +241,17 @@ function LocationCard({
           </div>
         </div>
       </div>
+
+      {(location.doorDashUrl || location.uberEatsUrl) && (
+        <div className="mt-4">
+          <DeliveryLinks
+            variant="card"
+            doorDashUrl={location.doorDashUrl}
+            uberEatsUrl={location.uberEatsUrl}
+            locationName={location.label}
+          />
+        </div>
+      )}
 
       <div className="mt-4 flex flex-wrap gap-2">
         <a

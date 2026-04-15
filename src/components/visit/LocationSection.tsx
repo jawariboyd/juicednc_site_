@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Location } from "@/lib/locations";
 import StarRating from "@/components/ui/StarRating";
+import DeliveryLinks from "./DeliveryLinks";
 
 interface Rating {
   rating: number | null;
@@ -138,6 +139,16 @@ export default function LocationSection({ location, rating }: LocationSectionPro
               {location.phone}
             </Link>
           </div>
+
+          {(location.doorDashUrl || location.uberEatsUrl) && (
+            <div className="mt-4">
+              <DeliveryLinks
+                doorDashUrl={location.doorDashUrl}
+                uberEatsUrl={location.uberEatsUrl}
+                locationName={location.label}
+              />
+            </div>
+          )}
         </div>
       </div>
 

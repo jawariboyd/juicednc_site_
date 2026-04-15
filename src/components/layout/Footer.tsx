@@ -8,6 +8,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { LOCATIONS } from "@/lib/locations";
+import DeliveryLinks from "@/components/visit/DeliveryLinks";
 
 const LEARN_LINKS = [
   { href: "/herbs", label: "Herb Library" },
@@ -104,6 +105,16 @@ export default function Footer() {
                     {loc.phone}
                   </a>
                 </p>
+                {(loc.doorDashUrl || loc.uberEatsUrl) && (
+                  <div className="mt-2">
+                    <DeliveryLinks
+                      variant="compact"
+                      doorDashUrl={loc.doorDashUrl}
+                      uberEatsUrl={loc.uberEatsUrl}
+                      locationName={loc.label}
+                    />
+                  </div>
+                )}
               </address>
             ))}
             <p className="text-sm text-brand-bark/80">

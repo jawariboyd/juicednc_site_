@@ -21,6 +21,9 @@ export interface Location {
   gallery?: Array<{ src: string; alt: string }>;
   /** Google Maps Place ID — used for fetching reviews/ratings. */
   placeId: string;
+  /** Per-store delivery listings. Optional — render skipped when missing. */
+  doorDashUrl?: string;
+  uberEatsUrl?: string;
 }
 
 export const LOCATIONS: Location[] = [
@@ -43,6 +46,8 @@ export const LOCATIONS: Location[] = [
       { src: "/locations/rock_painting.png", alt: "Wall mural inside the Rock Quarry Road shop" },
     ],
     placeId: "ChIJqz-S5g9frIkR7BBvS1h_DvE",
+    doorDashUrl: "https://order.online/store/-2215639/?pickup=true&hideModal=true&utm_source=gfo&rwg_token=AFd1xnFGWExAXCnZq_GtPNdR2KAl4O0GHB2CDuvyo7wp2CZl9E_DjebgzfBeWB6uiQw6breXcrftBVFvOb75kU0bJvbYLTZmng%3D%3D",
+    uberEatsUrl: "https://www.ubereats.com/store/juiced%21-juice-bar/TC_XB1EtWmqIHBx2VjxJWA?diningMode=PICKUP&utm_campaign=CM2508147-search-free-nonbrand-google-pas_e_all_acq_Global&utm_medium=search-free-nonbrand&utm_source=google-pas",
   },
   {
     label: "Hill Street",
@@ -63,5 +68,7 @@ export const LOCATIONS: Location[] = [
       { src: "/locations/hill_st3.jpeg", alt: "Display of fresh ingredients at Hill Street" },
     ],
     placeId: "ChIJB2o8cbNfrIkR86nWswGqshk",
+    doorDashUrl: "https://www.doordash.com/store/juiced!-juice-bar-raleigh-25110634/23957756/?pickup=true&rwg_token=AFd1xnHUrDYvDW01MzVBOOd5BZrkotyYUhcNfkcXF2Kku984EVuCcwcQt3w0487sTugD6GgfIZN3pwS5at7TacZ-rj9ahgGwkw==&utm_campaign=gpa",
+    uberEatsUrl: "",
   },
 ];

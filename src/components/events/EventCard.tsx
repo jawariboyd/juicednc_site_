@@ -87,14 +87,24 @@ export default function EventCard({ event, priority = false, occurrenceIso }: Ev
       <div className="flex flex-col flex-1 p-4 gap-2">
         {event.eventCategories.nodes.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {event.eventCategories.nodes.slice(0, 2).map((cat) => (
-              <span
-                key={cat.slug}
-                className="text-xs text-gray-500 uppercase tracking-wide"
-              >
-                {cat.name}
-              </span>
-            ))}
+            {event.eventCategories.nodes.slice(0, 2).map((cat) => {
+              const color = cat.categoryAppearance?.color;
+              const icon = cat.categoryAppearance?.icon;
+              return (
+                <span
+                  key={cat.slug}
+                  className="inline-flex items-center gap-1 text-xs uppercase tracking-wide px-1.5 py-0.5 rounded"
+                  style={
+                    color
+                      ? { backgroundColor: `${color}1a`, color }
+                      : undefined
+                  }
+                >
+                  {icon && <span aria-hidden="true">{icon}</span>}
+                  <span className={color ? "" : "text-gray-500"}>{cat.name}</span>
+                </span>
+              );
+            })}
           </div>
         )}
 

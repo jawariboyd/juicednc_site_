@@ -28,6 +28,10 @@ export const EVENT_CARD_FRAGMENT = gql`
       nodes {
         name
         slug
+        categoryAppearance {
+          color
+          icon
+        }
       }
     }
     eventFields {
@@ -84,6 +88,10 @@ export const GET_EVENT = gql`
         nodes {
           name
           slug
+          categoryAppearance {
+            color
+            icon
+          }
         }
       }
       eventFields {
@@ -108,6 +116,10 @@ export const GET_EVENT_CATEGORIES = gql`
         name
         slug
         count
+        categoryAppearance {
+          color
+          icon
+        }
       }
     }
   }

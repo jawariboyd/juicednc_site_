@@ -8,9 +8,17 @@ export interface EventImage {
   altText: string;
 }
 
+export interface CategoryAppearance {
+  /** Hex string from ACF Color Picker, e.g. "#2d6a4f". */
+  color: string | null;
+  /** Emoji/text icon, e.g. "🌿". */
+  icon: string | null;
+}
+
 export interface EventCategory {
   name: string;
   slug: string;
+  categoryAppearance?: CategoryAppearance | null;
 }
 
 export interface EventFields {

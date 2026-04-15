@@ -84,7 +84,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
 
       <EventsViews
         events={events}
-        occurrences={expandOccurrences(events, 6).map((o) => ({
+        occurrences={expandOccurrences(
+          events,
+          new Date(new Date().getFullYear(), 11, 31, 23, 59, 59),
+        ).map((o) => ({
           iso: o.iso,
           eventId: o.event.id,
         }))}

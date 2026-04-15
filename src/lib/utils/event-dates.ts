@@ -89,11 +89,14 @@ function toIsoDate(d: Date): string {
  */
 export function expandOccurrences(
   events: Event[],
-  monthsAhead = 6,
+  endOrMonths: Date | number = 6,
   now: Date = new Date(),
 ): Occurrence[] {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(now.getFullYear(), now.getMonth() + monthsAhead, now.getDate());
+  const end =
+    endOrMonths instanceof Date
+      ? endOrMonths
+      : new Date(now.getFullYear(), now.getMonth() + endOrMonths, now.getDate());
   const out: Occurrence[] = [];
 
   for (const event of events) {

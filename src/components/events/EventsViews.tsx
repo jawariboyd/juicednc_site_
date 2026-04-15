@@ -335,21 +335,42 @@ function CalendarView({ occs }: { occs: Occ[] }) {
                     {cell.day}
                   </div>
                   <ul className="space-y-1">
-                    {dayOccs.slice(0, 3).map((o) => (
-                      <li key={`${o.event.id}-${o.iso}`}>
-                        <Link
-                          href={`/events/${o.event.slug}`}
-                          className="block truncate rounded px-1 py-0.5 bg-brand-green/10 text-brand-green hover:bg-brand-green hover:text-white transition-colors"
-                          title={`${o.event.title}${
-                            o.event.eventFields?.startTime
-                              ? ` · ${formatTime(o.event.eventFields.startTime)}`
-                              : ""
-                          }`}
-                        >
-                          {o.event.title}
-                        </Link>
-                      </li>
-                    ))}
+                    {dayOccs.slice(0, 3).map((o) => {
+                      const cat = o.event.eventCategories.nodes[0];
+                      const color = cat?.categoryAppearance?.color;
+                      const icon = cat?.categoryAppearance?.icon;
+                      return (
+                        <li key={`${o.event.id}-${o.iso}`}>
+                          <Link
+                            href={`/events/${o.event.slug}`}
+                            className="flex items-center gap-1 truncate rounded px-1 py-0.5 transition-colors hover:brightness-95"
+                            style={
+                              color
+                                ? { backgroundColor: `${color}26`, color }
+                                : undefined
+                            }
+                            title={`${o.event.title}${
+                              o.event.eventFields?.startTime
+                                ? ` · ${formatTime(o.event.eventFields.startTime)}`
+                                : ""
+                            }`}
+                          >
+                            {icon && (
+                              <span aria-hidden="true" className="shrink-0">
+                                {icon}
+                              </span>
+                            )}
+                            <span
+                              className={`truncate ${
+                                color ? "" : "bg-brand-green/10 text-brand-green"
+                              }`}
+                            >
+                              {o.event.title}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
                     {dayOccs.length > 3 && (
                       <li className="text-[10px] text-gray-500">
                         +{dayOccs.length - 3} more

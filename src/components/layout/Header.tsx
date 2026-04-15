@@ -22,12 +22,10 @@ export default function Header() {
             <a href="#" aria-label="Facebook" className="hover:text-white transition-colors">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.6-1.6h1.7V3.2C16.4 3.1 15.4 3 14.2 3c-2.5 0-4.2 1.5-4.2 4.3v2.5H7.3V13H10v8h3.5Z"/></svg>
             </a>
-            <a href="#" aria-label="Pinterest" className="hover:text-white transition-colors">
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2.1.1-3l1.3-5.6s-.3-.7-.3-1.7c0-1.6.9-2.8 2.1-2.8 1 0 1.5.7 1.5 1.6 0 1-.6 2.5-1 3.9-.3 1.1.6 2 1.7 2 2.1 0 3.6-2.2 3.6-5.3 0-2.8-2-4.7-4.8-4.7-3.3 0-5.2 2.4-5.2 5 0 1 .4 2 .9 2.6a.4.4 0 0 1 .1.4l-.3 1.3c0 .2-.2.3-.4.2-1.4-.6-2.2-2.7-2.2-4.3 0-3.5 2.5-6.8 7.4-6.8 3.9 0 6.9 2.8 6.9 6.5 0 3.9-2.4 7-5.8 7-1.1 0-2.2-.6-2.6-1.3l-.7 2.8c-.3 1-1 2.3-1.5 3.1A10 10 0 1 0 12 2Z"/></svg>
-            </a>
+         
           </div>
           <p className="hidden sm:block uppercase tracking-[0.2em] text-[0.66rem]">
-            Free local pickup on orders $25+ · Shipping NC-wide
+            Free local pickup· Shipping nationwide
           </p>
           <div className="flex items-center gap-5 text-brand-cream/90">
             <Link href="/account" className="hidden md:flex items-center gap-1.5 hover:text-white transition-colors">

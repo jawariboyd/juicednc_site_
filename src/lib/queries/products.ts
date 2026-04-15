@@ -145,6 +145,35 @@ export const GET_PRODUCT_CATEGORIES = gql`
   }
 `;
 
+/**
+ * Homepage Collections — pulls every WooCommerce product category along with
+ * an ACF field group ("Collection Display") attached to the product_cat
+ * taxonomy. The component filters by `showOnHomepage` and sorts by
+ * `homepageOrder`. Categories without an uploaded image fall back to a
+ * gradient tile so this still works the moment a new category is created.
+ */
+export const GET_HOMEPAGE_COLLECTIONS = gql`
+  query GetHomepageCollections {
+    productCategories(first: 100, where: { hideEmpty: true }) {
+      nodes {
+        name
+        slug
+        collectionDisplay {
+          tagline
+          showOnHomepage
+          homepageOrder
+          collectionImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 export const GET_ALL_PRODUCT_SLUGS = gql`
   query GetAllProductSlugs {
     products(first: 100, where: { status: "publish" }) {

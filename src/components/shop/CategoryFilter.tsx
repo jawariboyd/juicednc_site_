@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 
 interface CategoryFilterProps {
@@ -24,13 +24,11 @@ export default function CategoryFilter({
   activeCategory,
 }: CategoryFilterProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
+  // "All" → /shop. A category → /shop/{slug}. Keeps URLs clean and consistent
+  // with the dynamic /shop/[category] route + the homepage collection tiles.
   function selectCategory(slug: string | null) {
-    const params = new URLSearchParams();
-    if (slug) params.set("category", slug);
-    const query = params.toString();
-    router.push(query ? `${pathname}?${query}` : pathname);
+    router.push(slug ? `/shop/${slug}` : "/shop");
   }
 
   return (

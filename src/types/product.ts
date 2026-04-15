@@ -95,3 +95,25 @@ export interface ProductsQueryResult {
 export interface SingleProductQueryResult {
   product: SimpleProduct | null;
 }
+
+/** ACF "Collection Display" field group attached to product_cat taxonomy. */
+export interface CollectionDisplayFields {
+  tagline: string | null;
+  showOnHomepage: boolean | null;
+  homepageOrder: number | null;
+  collectionImage: {
+    node: ProductImage;
+  } | null;
+}
+
+export interface HomepageCollectionCategory {
+  name: string;
+  slug: string;
+  collectionDisplay: CollectionDisplayFields | null;
+}
+
+export interface HomepageCollectionsQueryResult {
+  productCategories: {
+    nodes: HomepageCollectionCategory[];
+  };
+}

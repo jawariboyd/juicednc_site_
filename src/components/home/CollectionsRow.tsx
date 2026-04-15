@@ -1,41 +1,48 @@
 /**
  * CollectionsRow — rounded-square category tiles directly under the hero.
  *
- * 6 shoppable "shelves" (teas, herbs, supplements, skincare, accessories,
- * gifts). Each tile shows a photo from /public/collections/{slug}.jpg. If
- * an asset is missing, a tinted gradient holds the space until the client
- * uploads a real image — drop a file at the expected path, done.
+ * Data source: live WPGraphQL query against WooCommerce product categories,
+ * filtered by an ACF "Collection Display" field group on the product_cat
+ * taxonomy. The store owner manages everything in WP — image, tagline,
+ * visibility, and order — without touching the codebase.
+ *
+ * If a category is flagged for the homepage but has no `collectionImage`
+ * uploaded yet, the tile renders with a soft brand-cream background so the
+ * layout still works while the photo is being added.
  */
 import Image from "next/image";
 import Link from "next/link";
-import { existsSync } from "fs";
-import { join } from "path";
+import { getClient } from "@/lib/apollo/client";
+import { GET_HOMEPAGE_COLLECTIONS } from "@/lib/queries/products";
+import type {
+  HomepageCollectionsQueryResult,
+  HomepageCollectionCategory,
+} from "@/types/product";
 
-type Collection = {
-  slug: string;
-  label: string;
-  copy: string;
-  /** Fallback gradient, used only when /collections/{slug}.jpg is missing. */
-  tint: string;
-};
-
-const COLLECTIONS: Collection[] = [
-  { slug: "teas",         label: "Teas",         copy: "Loose-leaf, by the ounce",  tint: "from-brand-sage to-brand-cream" },
-  { slug: "herbs",        label: "Bulk Herbs",   copy: "120+ apothecary jars",      tint: "from-[#e8dfcb] to-brand-cream" },
-  { slug: "supplements",  label: "Supplements",  copy: "Tinctures & capsules",      tint: "from-[#d9c8a8] to-brand-cream" },
-  { slug: "skincare",     label: "Skincare",     copy: "Balms, oils, clays",        tint: "from-[#e7d1c4] to-brand-cream" },
-  { slug: "accessories",  label: "Accessories",  copy: "Pots, infusers, kettles",   tint: "from-[#c9d6c3] to-brand-cream" },
-  { slug: "gifts",        label: "Gifts",        copy: "Bundles & gift cards",      tint: "from-[#e4c8a1] to-brand-cream" },
-];
-
-function hasImage(slug: string) {
-  return (
-    typeof process !== "undefined" &&
-    existsSync(join(process.cwd(), "public", "collections", `${slug}.jpg`))
-  );
+function sortForHomepage(
+  cats: HomepageCollectionCategory[],
+): HomepageCollectionCategory[] {
+  return cats
+    .filter((c) => c.collectionDisplay?.showOnHomepage)
+    .sort((a, b) => {
+      const ao = a.collectionDisplay?.homepageOrder ?? 999;
+      const bo = b.collectionDisplay?.homepageOrder ?? 999;
+      if (ao !== bo) return ao - bo;
+      return a.name.localeCompare(b.name);
+    });
 }
 
-export default function CollectionsRow() {
+export default async function CollectionsRow() {
+  const result = await getClient().query<HomepageCollectionsQueryResult>({
+    query: GET_HOMEPAGE_COLLECTIONS,
+  });
+
+  const collections = sortForHomepage(
+    result.data?.productCategories.nodes ?? [],
+  ).slice(0, 6);
+
+  if (collections.length === 0) return null;
+
   return (
     <section className="bg-brand-paper border-b rule">
       <div className="container mx-auto px-6 py-14 md:py-16">
@@ -47,7 +54,8 @@ export default function CollectionsRow() {
               Shop the shelves
             </p>
             <h2 className="font-display text-3xl md:text-4xl text-brand-bark leading-[1.05]">
-              Every aisle, <span className="italic text-brand-green">a small study.</span>
+              Every aisle,{" "}
+              <span className="italic text-brand-green">a small study.</span>
             </h2>
           </div>
           <Link
@@ -60,37 +68,43 @@ export default function CollectionsRow() {
 
         {/* Rail */}
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 md:gap-5">
-          {COLLECTIONS.map((c) => {
-            const imageAvailable = hasImage(c.slug);
+          {collections.map((c) => {
+            const fields = c.collectionDisplay;
+            const image = fields?.collectionImage?.node;
             return (
               <li key={c.slug}>
                 <Link
                   href={`/shop/${c.slug}`}
                   className="group flex flex-col text-left"
                 >
-                  <div
-                    className={`relative aspect-square w-full rounded-2xl overflow-hidden bg-gradient-to-br ${c.tint} ring-1 ring-brand-bark/10 group-hover:ring-brand-green transition-[box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_32px_-14px_rgba(92,64,51,0.4)]`}
-                  >
-                    {imageAvailable ? (
+                  <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-brand-cream ring-1 ring-brand-bark/10 group-hover:ring-brand-green transition-[box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_32px_-14px_rgba(92,64,51,0.4)]">
+                    {image ? (
                       <Image
-                        src={`/collections/${c.slug}.jpg`}
-                        alt={c.label}
+                        src={image.sourceUrl}
+                        alt={image.altText || c.name}
                         fill
                         sizes="(max-width: 768px) 45vw, 16vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div aria-hidden="true" className="absolute inset-0 bg-grain opacity-50 mix-blend-multiply" />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-grain opacity-50 mix-blend-multiply"
+                      />
                     )}
-                    {/* Subtle bottom gradient for label legibility when real photos are added */}
-                    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-bark/20 to-transparent" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-bark/20 to-transparent"
+                    />
                   </div>
                   <p className="mt-4 font-display text-xl text-brand-bark group-hover:text-brand-green transition-colors leading-tight">
-                    {c.label}
+                    {c.name}
                   </p>
-                  <p className="text-[0.7rem] uppercase tracking-[0.18em] text-brand-bark/60 mt-1">
-                    {c.copy}
-                  </p>
+                  {fields?.tagline && (
+                    <p className="text-[0.7rem] uppercase tracking-[0.18em] text-brand-bark/60 mt-1">
+                      {fields.tagline}
+                    </p>
+                  )}
                 </Link>
               </li>
             );

@@ -34,7 +34,7 @@ export const LOCATIONS: Location[] = [
     mapsUrl: "https://maps.google.com/?q=3301+Rock+Quarry+Rd+Raleigh+NC+27610",
     blurb:
       "Laid-back spot dishing up juices and smoothies as well as herbs and teas.",
-    image: "/locations/rock_storefront.png",
+    image: "/locations/rock_quarry.jpeg",
     imageAlt: "Storefront — Rock Quarry Road location",
     gallery: [
       

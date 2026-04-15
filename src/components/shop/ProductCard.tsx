@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { SimpleProduct } from "@/types/product";
 import PriceDisplay from "./PriceDisplay";
 import StockBadge from "./StockBadge";
+import QuickAddButton from "./QuickAddButton";
 
 interface ProductCardProps {
   product: SimpleProduct;
@@ -17,11 +18,18 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, priority = false }: ProductCardProps) {
+  const isOnSale = Boolean(product.salePrice);
+
   return (
-    <article className="group flex flex-col rounded-sm overflow-hidden border border-brand-bark/15 bg-brand-cream transition-colors">
+    <article className="group flex flex-col rounded-2xl overflow-hidden border border-brand-bark/15 bg-white transition-colors">
       {/* Product image */}
-      <Link href={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
-        <div className="relative aspect-square bg-brand-paper overflow-hidden">
+      <div className="relative aspect-square bg-stone-50 overflow-hidden">
+        <Link
+          href={`/product/${product.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="block absolute inset-0"
+        >
           {product.image ? (
             <Image
               src={product.image.sourceUrl}
@@ -36,8 +44,18 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               No image
             </div>
           )}
-        </div>
-      </Link>
+        </Link>
+        {isOnSale && (
+          <span className="absolute top-3 right-3 z-10 px-3 py-1.5 bg-brand-gold text-white text-sm font-bold tracking-[0.18em] uppercase rounded-md shadow-md pointer-events-none">
+            Sale
+          </span>
+        )}
+        <QuickAddButton
+          productId={product.databaseId}
+          productName={product.name}
+          stockStatus={product.stockStatus}
+        />
+      </div>
 
       {/* Card body */}
       <div className="flex flex-col flex-1 p-4 gap-2">

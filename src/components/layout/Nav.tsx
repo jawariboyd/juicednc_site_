@@ -20,7 +20,6 @@ const NAV_LINKS = [
   { href: "/shop/gifts", label: "Gifts" },
   { href: "/herbs", label: "Library" },
   { href: "/events", label: "Events" },
-  { href: "/visit", label: "Visit" },
 ];
 
 export default function Nav() {
@@ -119,7 +118,7 @@ export default function Nav() {
           <div className="px-6 mt-8">
             <p className="eyebrow mb-2">Visit us</p>
             <p className="text-brand-bark/80 text-sm leading-relaxed">
-              Downtown Wilmington, NC<br />Open today 10–6
+              Raleigh, NC<br />Open today 7AM – 7PM
             </p>
           </div>
         </div>

@@ -15,12 +15,6 @@ export interface HerbFields {
   cautions: string | null;
   preparationMethods: string[] | null;
   origin: string | null;
-  relatedProducts: {
-    nodes: Array<{
-      name: string;
-      slug: string;
-    }>;
-  } | null;
 }
 
 export interface Herb {

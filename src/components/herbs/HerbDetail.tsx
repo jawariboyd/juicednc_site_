@@ -1,21 +1,17 @@
 /**
  * HerbDetail — full herb detail layout for the /herbs/[slug] page.
  * Server component: composes the featured image, herb content, HerbFields (ACF data),
- * and RelatedProductLinks into a two-column page layout.
+ * into a two-column page layout.
  */
 import Image from "next/image";
 import type { Herb } from "@/types/herb";
 import HerbFields from "./HerbFields";
-import RelatedProductLinks from "./RelatedProductLinks";
 
 interface HerbDetailProps {
   herb: Herb;
 }
 
 export default function HerbDetail({ herb }: HerbDetailProps) {
-  const relatedProducts =
-    herb.herbFields?.relatedProducts?.nodes ?? [];
-
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
@@ -71,10 +67,6 @@ export default function HerbDetail({ herb }: HerbDetailProps) {
             </div>
           )}
 
-          {/* Related products */}
-          {relatedProducts.length > 0 && (
-            <RelatedProductLinks products={relatedProducts} />
-          )}
         </div>
       </div>
     </div>

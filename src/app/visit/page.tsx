@@ -52,14 +52,14 @@ export default async function VisitPage() {
       {/* Bottom CTA strip */}
       <div className="mt-16 md:mt-24 border-t rule pt-10 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
         <p className="text-brand-bark/80">
-          While you&rsquo;re here — browse the shop or check what&rsquo;s happening this week.
+          While you&rsquo;re here — explore the herb library or check what&rsquo;s happening this week.
         </p>
         <div className="flex gap-3">
           <Link
-            href="/shop"
+            href="/herbs"
             className="inline-flex items-center gap-2 bg-brand-bark text-brand-cream hover:bg-brand-green transition-colors px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em]"
           >
-            Shop
+            Herb Library
           </Link>
           <Link
             href="/events"

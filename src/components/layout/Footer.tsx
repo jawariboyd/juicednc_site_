@@ -9,14 +9,6 @@ import Link from "next/link";
 import Logo from "./Logo";
 import { LOCATIONS } from "@/lib/locations";
 
-const SHOP_LINKS = [
-  { href: "/shop?category=teas", label: "Teas" },
-  { href: "/shop?category=herbs", label: "Bulk Herbs" },
-  { href: "/shop?category=supplements", label: "Supplements" },
-  { href: "/shop?category=skincare", label: "Skincare" },
-  { href: "/shop", label: "Shop All" },
-];
-
 const LEARN_LINKS = [
   { href: "/herbs", label: "Herb Library" },
   { href: "/events", label: "Workshops & Events" },
@@ -73,19 +65,6 @@ export default function Footer() {
               <dt>Sunday</dt><dd>Closed</dd>
             </dl>
           </div>
-        </div>
-
-        <div>
-          <p className="eyebrow mb-4">Shop</p>
-          <ul className="space-y-2.5">
-            {SHOP_LINKS.map(({ href, label }) => (
-              <li key={href}>
-                <Link href={href} className="text-sm text-brand-bark/80 hover:text-brand-green transition-colors">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div>

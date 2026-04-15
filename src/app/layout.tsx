@@ -7,10 +7,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter_Tight } from "next/font/google";
 import { ApolloWrapper } from "@/lib/apollo/wrapper";
-import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import CartDrawer from "@/components/cart/CartDrawer";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -52,12 +50,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-brand-paper text-brand-ink">
         <ApolloWrapper>
-          <CartProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <CartDrawer />
-            <Footer />
-          </CartProvider>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
         </ApolloWrapper>
       </body>
     </html>

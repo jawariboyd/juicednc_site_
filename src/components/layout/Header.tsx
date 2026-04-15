@@ -6,7 +6,6 @@
  */
 import Link from "next/link";
 import Nav from "./Nav";
-import CartButton from "./CartButton";
 import Logo from "./Logo";
 
 export default function Header() {
@@ -28,12 +27,11 @@ export default function Header() {
             Free local pickup· Shipping nationwide
           </p>
           <div className="flex items-center gap-5 text-brand-cream/90">
-            <Link href="/account" className="hidden md:flex items-center gap-1.5 hover:text-white transition-colors">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-3.5 h-3.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round"/></svg>
-              <span className="uppercase tracking-[0.16em]">Sign in</span>
-            </Link>
             <Link href="/events" className="hidden md:inline uppercase tracking-[0.16em] hover:text-white transition-colors">
               Events
+            </Link>
+            <Link href="/visit" className="hidden md:inline uppercase tracking-[0.16em] hover:text-white transition-colors">
+              Visit
             </Link>
           </div>
         </div>
@@ -55,16 +53,13 @@ export default function Header() {
             </svg>
             <input
               type="search"
-              placeholder="Search teas, herbs, skincare…"
+              placeholder="Search the herb library…"
               className="flex-1 bg-transparent placeholder:text-brand-bark/40 text-brand-ink text-sm focus:outline-none"
-              aria-label="Search the shop"
+              aria-label="Search the site"
             />
             <kbd className="hidden lg:inline-block text-[0.65rem] tracking-[0.18em] text-brand-bark/50 uppercase border rule px-1.5 py-0.5">⌘ K</kbd>
           </form>
 
-          <div className="ml-auto flex items-center gap-1">
-            <CartButton />
-          </div>
         </div>
       </div>
 
@@ -74,14 +69,8 @@ export default function Header() {
           <Nav />
           <div className="hidden lg:flex items-center gap-4 ml-auto shrink-0">
             <Link
-              href="/wholesale"
-              className="inline-flex items-center gap-2 bg-brand-green hover:bg-brand-bark text-brand-cream text-xs font-semibold tracking-[0.18em] uppercase px-4 py-2 transition-colors"
-            >
-              Join the Shelf
-            </Link>
-            <Link
               href="/visit"
-              className="text-xs font-semibold tracking-[0.18em] uppercase text-brand-bark hover:text-brand-green transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-green hover:bg-brand-bark text-brand-cream text-xs font-semibold tracking-[0.18em] uppercase px-4 py-2 transition-colors"
             >
               Visit us
             </Link>

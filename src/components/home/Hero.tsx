@@ -19,7 +19,7 @@ const SLIDES: HeroSlide[] = [
     headlineItalic: "big rituals.",
     subhead:
       "Fresh spring teas, new tinctures, and a quiet corner on Front Street — steeped in North Carolina, sourced with care.",
-    primary: { label: "Shop now", href: "/shop" },
+    primary: { label: "Visit us", href: "/visit" },
     secondary: { label: "Browse the Herb Library", href: "/herbs" },
   },
   {
@@ -30,7 +30,7 @@ const SLIDES: HeroSlide[] = [
     subhead:
       "Origin, traditional use, preparation notes, and honest cautions — written by our in-house herbalist.",
     primary: { label: "Open the library", href: "/herbs" },
-    secondary: { label: "See this week's arrivals", href: "/shop?sort=new" },
+    secondary: { label: "Upcoming events", href: "/events" },
   },
   {
     id: "workshops",

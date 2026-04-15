@@ -89,14 +89,6 @@ export const GET_HERB = gql`
         cautions
         preparationMethods
         origin
-        relatedProducts {
-          nodes {
-            ... on Product {
-              name
-              slug
-            }
-          }
-        }
       }
     }
   }

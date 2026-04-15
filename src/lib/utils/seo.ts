@@ -2,7 +2,6 @@
  * SEO utilities for the Juiced! storefront.
  * Provides HTML stripping, JSON-LD structured data builders for Product and herb Article schemas.
  */
-import type { SimpleProduct } from "@/types/product";
 import type { Herb } from "@/types/herb";
 import type { Event } from "@/types/event";
 
@@ -13,35 +12,6 @@ import type { Event } from "@/types/event";
 export function stripHtml(html: string | null | undefined): string {
   if (!html) return "";
   return html.replace(/<[^>]*>/g, "").trim();
-}
-
-/**
- * Builds a JSON-LD Product structured data object for a WooCommerce product.
- * Render this in a <script type="application/ld+json"> tag on product detail pages
- * to improve search engine rich results.
- */
-export function buildProductJsonLd(product: SimpleProduct): object {
-  const price = stripHtml(product.price);
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: stripHtml(product.shortDescription || product.description),
-    image: product.image?.sourceUrl,
-    sku: String(product.databaseId),
-    offers: {
-      "@type": "Offer",
-      price: price.replace(/[^0-9.]/g, ""),
-      priceCurrency: "USD",
-      availability:
-        product.stockStatus === "IN_STOCK"
-          ? "https://schema.org/InStock"
-          : product.stockStatus === "ON_BACKORDER"
-          ? "https://schema.org/BackOrder"
-          : "https://schema.org/OutOfStock",
-    },
-  };
 }
 
 /**

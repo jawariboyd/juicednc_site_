@@ -12,14 +12,9 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
-  { href: "/shop/teas", label: "Teas" },
-  { href: "/shop/herbs", label: "Herbs" },
-  { href: "/shop/supplements", label: "Supplements" },
-  { href: "/shop/skincare", label: "Skincare" },
-  { href: "/shop/accessories", label: "Accessories" },
-  { href: "/shop/gifts", label: "Gifts" },
   { href: "/herbs", label: "Library" },
   { href: "/events", label: "Events" },
+  { href: "/visit", label: "Visit" },
 ];
 
 export default function Nav() {

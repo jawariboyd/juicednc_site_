@@ -270,6 +270,12 @@ function LocationCard({
         >
           {location.phone}
         </Link>
+        <Link
+          href={`/visit#${location.slug}`}
+          className="inline-flex items-center gap-2 text-brand-bark hover:text-brand-green transition-colors px-2 py-2.5 text-xs font-medium uppercase tracking-[0.14em] underline decoration-brand-bark/30 hover:decoration-brand-green underline-offset-4"
+        >
+          See more
+        </Link>
         </div>
       </div>
     </article>

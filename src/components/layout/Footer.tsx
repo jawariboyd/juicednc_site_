@@ -7,6 +7,7 @@
  */
 import Link from "next/link";
 import Logo from "./Logo";
+import { LOCATIONS } from "@/lib/locations";
 
 const SHOP_LINKS = [
   { href: "/shop?category=teas", label: "Teas" },
@@ -101,26 +102,45 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="eyebrow mb-4">Visit</p>
-          <address className="not-italic text-sm text-brand-bark/80 space-y-1 leading-relaxed">
-            <p>3301 Rock Quarry Rd</p>
-            <p>Raleigh, NC 27610</p>
-            <p className="pt-2">
-              <a href="tel:+19198920327" className="hover:text-brand-green transition-colors">
-                (919) 892-0327
-              </a>
-            </p>
-            <p>
-              <a href="mailto:support@juicednc.com" className="hover:text-brand-green transition-colors">
+          <Link
+            href="/visit"
+            className="eyebrow mb-4 inline-block hover:text-brand-green transition-colors"
+          >
+            Visit
+          </Link>
+          <div className="space-y-5">
+            {LOCATIONS.map((loc) => (
+              <address
+                key={loc.label}
+                className="not-italic text-sm text-brand-bark/80 leading-relaxed"
+              >
+                <p className="font-semibold text-brand-bark">{loc.label}</p>
+                <p>{loc.address}</p>
+                <p>{loc.cityStateZip}</p>
+                <p className="mt-1">
+                  <a
+                    href={loc.phoneHref}
+                    className="hover:text-brand-green transition-colors"
+                  >
+                    {loc.phone}
+                  </a>
+                </p>
+              </address>
+            ))}
+            <p className="text-sm text-brand-bark/80">
+              <a
+                href="mailto:support@juicednc.com"
+                className="hover:text-brand-green transition-colors"
+              >
                 support@juicednc.com
               </a>
             </p>
-          </address>
+          </div>
           <div className="mt-4 flex items-center gap-3 text-brand-bark/70">
-            <a href="#" aria-label="Instagram" className="hover:text-brand-green transition-colors">
+            <a href="https://www.instagram.com/juicednc_backup/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-brand-green transition-colors">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
             </a>
-            <a href="#" aria-label="Facebook" className="hover:text-brand-green transition-colors">
+            <a href="https://www.facebook.com/juicedjourney/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-brand-green transition-colors">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.6-1.6h1.7V3.2C16.4 3.1 15.4 3 14.2 3c-2.5 0-4.2 1.5-4.2 4.3v2.5H7.3V13H10v8h3.5Z"/></svg>
             </a>
           </div>

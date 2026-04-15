@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { href: "/shop/gifts", label: "Gifts" },
   { href: "/herbs", label: "Library" },
   { href: "/events", label: "Events" },
+  { href: "/visit", label: "Visit" },
 ];
 
 export default function Nav() {

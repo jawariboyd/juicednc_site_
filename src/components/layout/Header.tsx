@@ -12,6 +12,16 @@ import { GET_SITE_SETTINGS } from "@/lib/queries/site-settings";
 import type { SiteSettingsQueryResult } from "@/types/site-settings";
 
 const DEFAULT_ANNOUNCEMENT = "Open daily · Two Raleigh locations";
+const THURSDAY_ANNOUNCEMENT = "Open Mic Tonight at 8PM! · 434 Hill St ";
+
+/** Returns true if it's currently Thursday in the shop's local timezone (NC). */
+function isThursdayInRaleigh(now: Date = new Date()): boolean {
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "America/New_York",
+  }).format(now);
+  return weekday === "Thursday";
+}
 
 export default async function Header() {
   let announcement = DEFAULT_ANNOUNCEMENT;
@@ -24,6 +34,13 @@ export default async function Header() {
   } catch {
     // WP unreachable or Site Settings options page not configured yet —
     // fall back to the default copy so the header always renders.
+  }
+
+  // Thursday-specific override. Note: announcement freshness is bounded by the
+  // current page's `revalidate` window, so it may lag the actual day rollover
+  // by up to that interval.
+  if (isThursdayInRaleigh()) {
+    announcement = THURSDAY_ANNOUNCEMENT;
   }
 
   return (
@@ -40,7 +57,7 @@ export default async function Header() {
             </a>
          
           </div>
-          <p className="hidden sm:block uppercase tracking-[0.2em] text-[0.66rem]">
+          <p className="flex-1 min-w-0 truncate text-center uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[0.6rem] sm:text-[0.66rem] px-3">
             {announcement}
           </p>
           <div className="flex items-center gap-5 text-brand-cream/90">
@@ -77,11 +94,16 @@ export default async function Header() {
             <kbd className="hidden lg:inline-block text-[0.65rem] tracking-[0.18em] text-brand-bark/50 uppercase border rule px-1.5 py-0.5">⌘ K</kbd>
           </form>
 
+          {/* Mobile-only nav button — sits beside the logo on the same row.
+              On desktop the nav lives in row 3 below; this wrapper is hidden. */}
+          <div className="md:hidden ml-auto">
+            <Nav />
+          </div>
         </div>
       </div>
 
-      {/* 3 — nav row */}
-      <div className="border-b rule bg-brand-cream">
+      {/* 3 — nav row (desktop only) */}
+      <div className="hidden md:block border-b rule bg-brand-cream">
         <div className="container mx-auto px-6 h-12 flex items-center gap-6">
           <Nav />
           <div className="hidden lg:flex items-center gap-4 ml-auto shrink-0">

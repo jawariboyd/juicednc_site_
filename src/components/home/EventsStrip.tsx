@@ -41,7 +41,7 @@ function HomeEventCard({
   return (
     <Link
       href={`/events/${event.slug}`}
-      className={`group relative flex flex-col bg-brand-cream border rule hover:border-brand-green transition-colors ${
+      className={`group relative flex flex-col h-full bg-brand-cream border rule hover:border-brand-green transition-colors ${
         featured ? "md:row-span-2 p-8 md:p-10" : "p-6 md:p-7"
       }`}
     >
@@ -126,8 +126,7 @@ export default async function EventsStrip() {
   } catch {
     // Gracefully handle missing data — renders "No events" state.
   }
-  const upcoming = sortByUpcoming(all).slice(0, 5);
-  const [featured, ...rest] = upcoming;
+  const upcoming = sortByUpcoming(all).slice(0, 3);
 
   return (
     <section className="relative bg-brand-sage/50 border-b rule">
@@ -140,8 +139,8 @@ export default async function EventsStrip() {
               This season at the shop
             </p>
             <h2 className="font-display text-4xl md:text-5xl text-brand-bark leading-[1.05]">
-              Come in, sit down,{" "}
-              <span className="italic text-brand-green">learn a thing.</span>
+              Pull up a chair,{" "}
+              <span className="italic text-brand-green">stay a while.</span>
             </h2>
           </div>
           <Link
@@ -160,19 +159,20 @@ export default async function EventsStrip() {
           </div>
         ) : (
           <>
-            {/* Mobile: horizontal snap rail */}
-            <div className="md:hidden -mx-6 px-6 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
+            {/* Mobile: horizontal snap rail — snap-center with matching
+                inline padding so the first and last cards can sit centered
+                in the viewport, not pinned to the edge. */}
+            <div className="md:hidden -mx-6 px-[9vw] flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
               {upcoming.map((ev) => (
-                <div key={ev.id} className="snap-start shrink-0 w-[82%]">
+                <div key={ev.id} className="snap-center shrink-0 w-[82vw]">
                   <HomeEventCard event={ev} />
                 </div>
               ))}
             </div>
 
-            {/* Desktop: asymmetric grid — one featured tall + up to 4 small */}
-            <div className="hidden md:grid grid-cols-3 grid-rows-2 gap-5">
-              <HomeEventCard event={featured} featured />
-              {rest.slice(0, 4).map((ev) => (
+            {/* Desktop: clean 3-up grid, equal-size cards */}
+            <div className="hidden md:grid md:grid-cols-3 gap-5 md:gap-6 items-stretch">
+              {upcoming.map((ev) => (
                 <HomeEventCard key={ev.id} event={ev} />
               ))}
             </div>

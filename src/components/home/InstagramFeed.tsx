@@ -73,6 +73,9 @@ export default function InstagramFeed() {
 
         {/* Right column — IG embed */}
         <div className="flex justify-center md:justify-end">
+          {/* Wrapper caps width and lets the blockquote shrink to its parent
+              column so narrow phones don't get pushed past the viewport. */}
+          <div className="w-full max-w-[540px] mx-auto md:mx-0 md:ml-auto">
           <blockquote
             className="instagram-media"
             data-instgrm-permalink="https://www.instagram.com/juicednc_backup/?utm_source=ig_embed&utm_campaign=loading"
@@ -82,11 +85,10 @@ export default function InstagramFeed() {
               border: 0,
               borderRadius: 3,
               boxShadow: "0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15)",
-              margin: 1,
-              maxWidth: 540,
-              minWidth: 326,
+              margin: 0,
+              maxWidth: "100%",
+              width: "100%",
               padding: 0,
-              width: "calc(100% - 2px)",
             }}
           >
             <a
@@ -98,6 +100,7 @@ export default function InstagramFeed() {
               View @juicednc_backup on Instagram
             </a>
           </blockquote>
+          </div>
         </div>
       </div>
 

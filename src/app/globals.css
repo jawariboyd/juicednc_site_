@@ -20,6 +20,8 @@
   --color-brand-sage: #cfd9cb;
   --color-brand-bark: #5c4033;
   --color-brand-ink: #1f1a17;
+  /* Warm light earth — soft clay, sits between cream and bark. */
+  --color-brand-clay: #c9b196;
 }
 
 :root {

@@ -94,12 +94,12 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
             )}
           >
             <div className="relative container mx-auto h-full px-6 flex items-center">
-              <div className="max-w-xl lg:max-w-2xl">
+              <div className="max-w-xl lg:max-w-2xl min-w-0">
                 <p className="eyebrow mb-5 flex items-center gap-3 text-brand-green">
                   <span className="inline-block w-8 h-px bg-brand-green" />
                   {slide.eyebrow}
                 </p>
-                <h1 className="font-display text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.95] text-brand-bark">
+                <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[5.5rem] leading-[0.95] text-brand-bark break-words">
                   {slide.headline}
                   <br />
                   <span className="italic text-brand-green">{slide.headlineItalic}</span>
@@ -132,14 +132,14 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
         );
       })}
 
-      {/* Prev / Next */}
+      {/* Prev / Next — paired in the bottom-right corner */}
       {count > 1 && (
-        <>
+        <div className="absolute right-3 md:right-6 bottom-3 md:bottom-6 flex items-center gap-2 z-10">
           <button
             type="button"
             onClick={prev}
             aria-label="Previous slide"
-            className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
+            className="flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4">
               <path d="M10 3 5 8l5 5" strokeLinecap="round" strokeLinejoin="round" />
@@ -149,18 +149,18 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
             type="button"
             onClick={next}
             aria-label="Next slide"
-            className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
+            className="flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border border-brand-bark/20 bg-brand-cream/80 backdrop-blur text-brand-bark hover:bg-brand-green hover:text-brand-cream hover:border-brand-green transition-colors"
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4">
               <path d="M6 3l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-        </>
+        </div>
       )}
 
       {/* Dots */}
       {count > 1 && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2">
+        <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
           {slides.map((s, i) => {
             const isActive = i === active;
             return (
@@ -170,11 +170,19 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
                 onClick={() => go(i)}
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={isActive}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  isActive ? "w-8 bg-brand-green" : "w-1.5 bg-brand-bark/30 hover:bg-brand-bark/60"
-                )}
-              />
+                // Generous tap target (44px) wraps a smaller visible pill, so
+                // the controls are easy to hit on mobile without looking heavy.
+                className="px-2 py-3 group"
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-all",
+                    isActive
+                      ? "w-8 bg-brand-green"
+                      : "w-2 bg-brand-bark/30 group-hover:bg-brand-bark/60"
+                  )}
+                />
+              </button>
             );
           })}
         </div>

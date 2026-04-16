@@ -12,8 +12,7 @@ import DeliveryLinks from "@/components/visit/DeliveryLinks";
 
 const LEARN_LINKS = [
   { href: "/herbs", label: "Herb Library" },
-  { href: "/events", label: "Workshops & Events" },
-  { href: "/journal", label: "Journal" },
+  { href: "/events", label: "Events" },
   { href: "/about", label: "Our Story" },
 ];
 

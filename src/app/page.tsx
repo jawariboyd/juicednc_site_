@@ -54,7 +54,7 @@ export default async function HomePage() {
     <>
       <Hero />
       <EventsStrip />
-      <HerbLibraryTeaser herbs={herbs} />
+      {/* <HerbLibraryTeaser herbs={herbs} /> */}
       <InstagramFeed />
       <VisitBlock ratings={locationRatings} />
       <GoogleReviewsSection places={places} />

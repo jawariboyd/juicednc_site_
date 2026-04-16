@@ -58,16 +58,16 @@ const HOURS: Array<{ day: string; time: string }> = [
 
 export default function VisitBlock({ ratings = {} }: { ratings?: LocationRatings }) {
   return (
-    <section className="relative bg-brand-bark text-brand-cream">
+    <section className="relative bg-brand-clay text-brand-bark">
       {/* Decorative top edge */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 -top-px h-4 bg-[linear-gradient(to_right,transparent_0,transparent_8px,var(--color-brand-cream)_8px,var(--color-brand-cream)_10px,transparent_10px,transparent_24px)] bg-[length:24px_16px]"
+        className="absolute inset-x-0 -top-px h-4 bg-[linear-gradient(to_right,transparent_0,transparent_8px,var(--color-brand-bark)_8px,var(--color-brand-bark)_10px,transparent_10px,transparent_24px)] bg-[length:24px_16px]"
       />
 
       <div className="container mx-auto px-6 pt-16 md:pt-20 pb-8 md:pb-10 text-center">
-        <p className="eyebrow text-brand-gold mb-4">Come say hello</p>
-        <h2 className="font-display text-3xl md:text-5xl leading-[1.02] text-brand-cream">
+        <p className="eyebrow text-brand-green mb-4">Come say hello</p>
+        <h2 className="font-display text-3xl md:text-5xl leading-[1.02] text-brand-bark">
           Check out our Raleigh locations.
         </h2>
       </div>

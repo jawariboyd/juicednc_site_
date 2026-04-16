@@ -332,10 +332,44 @@ export default function Nav() {
               );
             })}
           </ul>
-          <div className="px-6 mt-8">
-            <p className="eyebrow mb-2">Visit us</p>
-            <p className="text-brand-bark/80 text-sm leading-relaxed">
-              Raleigh, NC<br />Open today 7AM – 7PM
+          <div className="px-6 mt-8 mb-12">
+            <p className="eyebrow mb-3">Come stop in</p>
+            <ul className="divide-y rule border-t border-b rule">
+              {LOCATIONS.map((loc) => (
+                <li key={loc.slug} className="py-3">
+                  <Link
+                    href={`/visit#${loc.slug}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="block group"
+                  >
+                    <p className="font-display text-xl text-brand-bark group-hover:text-brand-green transition-colors">
+                      {loc.label}
+                    </p>
+                    <p className="text-sm text-brand-bark/75 mt-0.5">
+                      {loc.address} · {loc.cityStateZip}
+                    </p>
+                  </Link>
+                  <div className="mt-2 flex items-center gap-4 text-xs uppercase tracking-[0.16em]">
+                    <a
+                      href={loc.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-green hover:text-brand-bark transition-colors"
+                    >
+                      Directions
+                    </a>
+                    <a
+                      href={loc.phoneHref}
+                      className="text-brand-bark/70 hover:text-brand-green transition-colors"
+                    >
+                      {loc.phone}
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-brand-bark/60">
+              Open Mon – Sat · 7 AM – 7 PM
             </p>
           </div>
         </div>

@@ -13,35 +13,35 @@ import HeroSlider, { type HeroSlide } from "./HeroSlider";
 
 const SLIDES: HeroSlide[] = [
   {
-    id: "spring-teas",
-    eyebrow: "New this week · Spring 2026",
-    headline: "Little leaves,",
-    headlineItalic: "big rituals.",
+    id: "order-online",
+    eyebrow: "Now on DoorDash & Uber Eats",
+    headline: "Order ahead,",
+    headlineItalic: "skip the line.",
     subhead:
-      "Fresh spring teas, new tinctures, and a quiet corner on Front Street — steeped in North Carolina, sourced with care.",
-    primary: { label: "Visit us", href: "/visit" },
-    secondary: { label: "Browse the Herb Library", href: "/herbs" },
+      "Smoothies, juices, and small plates ready when you walk in — pickup or delivery from both Raleigh shops.",
+    primary: { label: "Order pickup or delivery", href: "/visit" },
+    secondary: { label: "See the menu", href: "/menu" },
+  },
+  {
+    id: "open-mic",
+    eyebrow: "Every Thursday · Hill Street",
+    headline: "Open mic night,",
+    headlineItalic: "every Thursday at 8.",
+    subhead:
+      "Acoustic sets, spoken word, and the occasional tarot reader. Bring an instrument or just yourself — all are welcome.",
+    primary: { label: "Plan your visit", href: "/visit" },
+    secondary: { label: "See what's on this week", href: "/events" },
   },
   {
     id: "herb-library",
-    eyebrow: "For the curious · Est. 2026",
-    headline: "Every herb we carry,",
-    headlineItalic: "explained plainly.",
+    eyebrow: "The Herb Library",
+    headline: "A field guide to",
+    headlineItalic: "every plant we carry.",
     subhead:
-      "Origin, traditional use, preparation notes, and honest cautions — written by our in-house herbalist.",
+      "What each herb does, how to prepare it, and when to skip it — written by our in-house herbalist and updated as we learn more.",
     primary: { label: "Open the library", href: "/herbs" },
-    secondary: { label: "Upcoming events", href: "/events" },
   },
-  {
-    id: "workshops",
-    eyebrow: "In the back room",
-    headline: "Tastings, herb walks,",
-    headlineItalic: "and a tincture class.",
-    subhead:
-      "Small, hands-on workshops most weekends. Grab a chair before they fill — regulars book out fast.",
-    primary: { label: "See the calendar", href: "/events" },
-    secondary: { label: "Visit the shop", href: "/visit" },
-  },
+  
 ];
 
 export default function Hero() {

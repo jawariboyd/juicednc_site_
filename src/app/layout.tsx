@@ -4,12 +4,18 @@
  * Fonts: Fraunces (display serif, warm humanist) + Inter Tight (body sans).
  * Exposed as CSS variables consumed in globals.css.
  */
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter_Tight } from "next/font/google";
 import { ApolloWrapper } from "@/lib/apollo/wrapper";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const fraunces = Fraunces({
   variable: "--font-display",

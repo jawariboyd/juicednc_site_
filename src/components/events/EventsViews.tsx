@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { Event } from "@/types/event";
 import { formatTime } from "@/lib/utils/format";
 import EventCard from "./EventCard";
@@ -35,13 +36,18 @@ interface Occ {
 
 export default function EventsViews({ events, occurrences }: EventsViewsProps) {
   const [view, setView] = useState<View>("calendar");
+  const searchParams = useSearchParams();
+  // Any active filter (category pill or search) collapses the grid's weekly
+  // window into a paginated "show all matching events" listing.
+  const isFiltered =
+    !!searchParams.get("category") || !!searchParams.get("q")?.trim();
 
-  // Calendar view is desktop-only — kick mobile viewers to list.
+  // Calendar view is desktop-only — kick mobile viewers to grid.
   useEffect(() => {
     const mql = window.matchMedia("(max-width: 639px)");
     const apply = () => {
       if (mql.matches) {
-        setView((v) => (v === "calendar" ? "list" : v));
+        setView((v) => (v === "calendar" ? "grid" : v));
       }
     };
     apply();
@@ -75,7 +81,7 @@ export default function EventsViews({ events, occurrences }: EventsViewsProps) {
     <div>
       <ViewToggle view={view} onChange={setView} />
       {view === "calendar" && <CalendarView occs={occs} />}
-      {view === "grid" && <GridView occs={occs} />}
+      {view === "grid" && <GridView occs={occs} paginated={isFiltered} />}
       {view === "list" && <ListView occs={occs} />}
     </div>
   );
@@ -116,7 +122,12 @@ function startOfWeek(d: Date): Date {
   return s;
 }
 
-function GridView({ occs }: { occs: Occ[] }) {
+function GridView({ occs, paginated = false }: { occs: Occ[]; paginated?: boolean }) {
+  if (paginated) return <PaginatedGrid occs={occs} />;
+  return <WeeklyGrid occs={occs} />;
+}
+
+function WeeklyGrid({ occs }: { occs: Occ[] }) {
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
 
   const weekEnd = new Date(weekStart);
@@ -187,6 +198,152 @@ function GridView({ occs }: { occs: Occ[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+// ── Paginated grid (used when a category/search filter is active) ────────
+
+const PAGE_SIZE = 12;
+
+function PaginatedGrid({ occs }: { occs: Occ[] }) {
+  // Show one card per event (next upcoming occurrence), so a recurring weekly
+  // event doesn't fill the grid with 26 identical cards.
+  const cards = useMemo(() => {
+    const now = Date.now();
+    const nextByEvent = new Map<string, Occ>();
+    for (const o of occs) {
+      if (o.date.getTime() < now) continue;
+      const existing = nextByEvent.get(o.event.id);
+      if (!existing || o.date < existing.date) {
+        nextByEvent.set(o.event.id, o);
+      }
+    }
+    return Array.from(nextByEvent.values()).sort(
+      (a, b) => a.date.getTime() - b.date.getTime(),
+    );
+  }, [occs]);
+
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
+
+  // Reset to page 1 whenever the filter changes the result set.
+  useEffect(() => {
+    setPage(1);
+  }, [cards.length]);
+
+  if (cards.length === 0) {
+    return (
+      <div className="text-center py-10 text-gray-500">
+        No upcoming events match this filter.
+      </div>
+    );
+  }
+
+  const start = (page - 1) * PAGE_SIZE;
+  const pageCards = cards.slice(start, start + PAGE_SIZE);
+
+  return (
+    <div>
+      <p className="text-sm text-gray-500 mb-4">
+        {cards.length} event{cards.length === 1 ? "" : "s"} match this filter
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        {pageCards.map((o, i) => (
+          <EventCard
+            key={`${o.event.id}-${o.iso}`}
+            event={o.event}
+            priority={i < 4}
+            occurrenceIso={o.iso}
+          />
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onChange={setPage}
+        />
+      )}
+    </div>
+  );
+}
+
+function Pagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (n: number) => void;
+}) {
+  const go = (n: number) => {
+    onChange(Math.min(Math.max(1, n), totalPages));
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  // Compact page list: 1 … (page-1) page (page+1) … totalPages
+  const pages: Array<number | "…"> = [];
+  const add = (n: number) => {
+    if (n >= 1 && n <= totalPages && !pages.includes(n)) pages.push(n);
+  };
+  add(1);
+  if (page - 1 > 2) pages.push("…");
+  add(page - 1);
+  add(page);
+  add(page + 1);
+  if (page + 1 < totalPages - 1) pages.push("…");
+  add(totalPages);
+
+  return (
+    <nav
+      className="mt-8 flex items-center justify-center gap-2"
+      aria-label="Pagination"
+    >
+      <button
+        type="button"
+        onClick={() => go(page - 1)}
+        disabled={page === 1}
+        className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
+      >
+        ← Prev
+      </button>
+
+      {pages.map((p, i) =>
+        p === "…" ? (
+          <span key={`gap-${i}`} className="px-2 text-gray-400 text-sm">
+            …
+          </span>
+        ) : (
+          <button
+            key={p}
+            type="button"
+            onClick={() => go(p)}
+            aria-current={p === page ? "page" : undefined}
+            className={`px-3 py-1 text-sm border rule transition-colors ${
+              p === page
+                ? "bg-brand-green text-white border-brand-green"
+                : "border-gray-300 hover:border-brand-green hover:text-brand-green"
+            }`}
+          >
+            {p}
+          </button>
+        ),
+      )}
+
+      <button
+        type="button"
+        onClick={() => go(page + 1)}
+        disabled={page === totalPages}
+        className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
+      >
+        Next →
+      </button>
+    </nav>
   );
 }
 

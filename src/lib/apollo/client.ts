@@ -23,7 +23,9 @@ export const { getClient, query, PreloadQuery } = registerApolloClient(() => {
     cache: new InMemoryCache(),
     link: new HttpLink({
       uri: WORDPRESS_API_URL,
-      // No global fetchOptions — Next.js ISR relies on its own fetch instrumentation.
+      // Explicit POST ensures query is sent in the request body, not URL params.
+      // Some WPGraphQL hosts reject GET requests with query strings.
+      fetchOptions: { method: "POST" },
     }),
   });
 });

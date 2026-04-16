@@ -14,10 +14,14 @@ import { stripHtml, buildEventJsonLd } from "@/lib/utils/seo";
 export const revalidate = 3600;
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
-  const result = await getClient().query<EventsQueryResult>({
-    query: GET_ALL_EVENT_SLUGS,
-  });
-  return (result.data?.events.nodes ?? []).map((e) => ({ slug: e.slug }));
+  try {
+    const result = await getClient().query<EventsQueryResult>({
+      query: GET_ALL_EVENT_SLUGS,
+    });
+    return (result.data?.events.nodes ?? []).map((e) => ({ slug: e.slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -27,12 +31,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const result = await getClient().query<SingleEventQueryResult>({
-    query: GET_EVENT,
-    variables: { slug },
-  });
-
-  const event = result.data?.event;
+  let event;
+  try {
+    const result = await getClient().query<SingleEventQueryResult>({
+      query: GET_EVENT,
+      variables: { slug },
+    });
+    event = result.data?.event;
+  } catch {
+    // Query failed — fall through to not-found metadata.
+  }
   if (!event) return { title: "Event Not Found" };
 
   const description = stripHtml(event.excerpt).slice(0, 155);
@@ -62,12 +70,16 @@ interface EventPageProps {
 export default async function EventPage({ params }: EventPageProps) {
   const { slug } = await params;
 
-  const result = await getClient().query<SingleEventQueryResult>({
-    query: GET_EVENT,
-    variables: { slug },
-  });
-
-  const event = result.data?.event;
+  let event;
+  try {
+    const result = await getClient().query<SingleEventQueryResult>({
+      query: GET_EVENT,
+      variables: { slug },
+    });
+    event = result.data?.event;
+  } catch {
+    // Query failed — show 404.
+  }
   if (!event) notFound();
 
   const jsonLd = buildEventJsonLd(event);

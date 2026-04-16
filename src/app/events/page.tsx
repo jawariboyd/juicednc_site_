@@ -38,18 +38,25 @@ interface EventsPageProps {
 export default async function EventsPage({ searchParams }: EventsPageProps) {
   const { category, q } = await searchParams;
 
-  const [eventsResult, categoriesResult] = await Promise.all([
-    getClient().query<EventsQueryResult>({
-      query: GET_EVENTS,
-      variables: { first: 100 },
-    }),
-    getClient().query<EventCategoriesResult>({
-      query: GET_EVENT_CATEGORIES,
-    }),
-  ]);
+  let events: Event[] = [];
+  let categories: EventCategoryNode[] = [];
 
-  let events: Event[] = eventsResult.data?.events.nodes ?? [];
-  const categories = categoriesResult.data?.eventCategories.nodes ?? [];
+  try {
+    const [eventsResult, categoriesResult] = await Promise.all([
+      getClient().query<EventsQueryResult>({
+        query: GET_EVENTS,
+        variables: { first: 100 },
+      }),
+      getClient().query<EventCategoriesResult>({
+        query: GET_EVENT_CATEGORIES,
+      }),
+    ]);
+
+    events = eventsResult.data?.events.nodes ?? [];
+    categories = categoriesResult.data?.eventCategories.nodes ?? [];
+  } catch {
+    // Gracefully handle missing data — pages render empty until content is added.
+  }
 
   if (category) {
     events = events.filter((event) =>

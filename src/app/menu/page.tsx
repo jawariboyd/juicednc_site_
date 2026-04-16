@@ -29,13 +29,20 @@ export const metadata: Metadata = {
 };
 
 export default async function MenuPage() {
-  const [itemsResult, sectionsResult] = await Promise.all([
-    getClient().query<MenuItemsQueryResult>({ query: GET_MENU_ITEMS }),
-    getClient().query<MenuSectionsQueryResult>({ query: GET_MENU_SECTIONS }),
-  ]);
+  let items: MenuItemsQueryResult["foodItems"]["nodes"] = [];
+  let sections: MenuSectionsQueryResult["menuSections"]["nodes"] = [];
 
-  const items = itemsResult.data?.foodItems.nodes ?? [];
-  const sections = sectionsResult.data?.menuSections.nodes ?? [];
+  try {
+    const [itemsResult, sectionsResult] = await Promise.all([
+      getClient().query<MenuItemsQueryResult>({ query: GET_MENU_ITEMS }),
+      getClient().query<MenuSectionsQueryResult>({ query: GET_MENU_SECTIONS }),
+    ]);
+
+    items = itemsResult.data?.foodItems.nodes ?? [];
+    sections = sectionsResult.data?.menuSections.nodes ?? [];
+  } catch {
+    // Gracefully handle missing data — pages render empty until content is added.
+  }
 
   // Bucket items by their first assigned section. Items with no section
   // drop into "Other" at the end.

@@ -41,18 +41,25 @@ export default async function HerbsPage({ searchParams }: HerbsPageProps) {
   // Next.js 15: searchParams is a Promise — must be awaited before use
   const { category, q } = await searchParams;
 
-  const [herbsResult, categoriesResult] = await Promise.all([
-    getClient().query<HerbsQueryResult>({
-      query: GET_HERBS,
-      variables: { first: 50 },
-    }),
-    getClient().query<HerbCategoriesResult>({
-      query: GET_HERB_CATEGORIES,
-    }),
-  ]);
+  let herbs: Herb[] = [];
+  let categories: HerbCategory[] = [];
 
-  let herbs: Herb[] = herbsResult.data?.herbs.nodes ?? [];
-  const categories = categoriesResult.data?.herbCategories.nodes ?? [];
+  try {
+    const [herbsResult, categoriesResult] = await Promise.all([
+      getClient().query<HerbsQueryResult>({
+        query: GET_HERBS,
+        variables: { first: 50 },
+      }),
+      getClient().query<HerbCategoriesResult>({
+        query: GET_HERB_CATEGORIES,
+      }),
+    ]);
+
+    herbs = herbsResult.data?.herbs.nodes ?? [];
+    categories = categoriesResult.data?.herbCategories.nodes ?? [];
+  } catch {
+    // Gracefully handle missing data — pages render empty until content is added.
+  }
 
   // Server-side category filter (by matching category slug in herbCategories.nodes)
   if (category) {

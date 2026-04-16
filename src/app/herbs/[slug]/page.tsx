@@ -15,10 +15,14 @@ export const revalidate = 3600;
 
 /** Pre-build all published herb pages at build time. */
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
-  const result = await getClient().query<HerbsQueryResult>({
-    query: GET_ALL_HERB_SLUGS,
-  });
-  return (result.data?.herbs.nodes ?? []).map((h) => ({ slug: h.slug }));
+  try {
+    const result = await getClient().query<HerbsQueryResult>({
+      query: GET_ALL_HERB_SLUGS,
+    });
+    return (result.data?.herbs.nodes ?? []).map((h) => ({ slug: h.slug }));
+  } catch {
+    return [];
+  }
 }
 
 /** Dynamic Open Graph metadata per herb. */
@@ -30,12 +34,16 @@ export async function generateMetadata({
   // Next.js 15: params is a Promise — must be awaited
   const { slug } = await params;
 
-  const result = await getClient().query<SingleHerbQueryResult>({
-    query: GET_HERB,
-    variables: { slug },
-  });
-
-  const herb = result.data?.herb;
+  let herb;
+  try {
+    const result = await getClient().query<SingleHerbQueryResult>({
+      query: GET_HERB,
+      variables: { slug },
+    });
+    herb = result.data?.herb;
+  } catch {
+    // Query failed — fall through to not-found metadata.
+  }
   if (!herb) return { title: "Herb Not Found" };
 
   const description = stripHtml(herb.excerpt).slice(0, 155);
@@ -61,12 +69,16 @@ export default async function HerbPage({ params }: HerbPageProps) {
   // Next.js 15: params is a Promise — must be awaited
   const { slug } = await params;
 
-  const result = await getClient().query<SingleHerbQueryResult>({
-    query: GET_HERB,
-    variables: { slug },
-  });
-
-  const herb = result.data?.herb;
+  let herb;
+  try {
+    const result = await getClient().query<SingleHerbQueryResult>({
+      query: GET_HERB,
+      variables: { slug },
+    });
+    herb = result.data?.herb;
+  } catch {
+    // Query failed — show 404.
+  }
   if (!herb) notFound();
 
   const jsonLd = buildHerbJsonLd(herb);

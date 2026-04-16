@@ -1,0 +1,25 @@
+Headless WP + Vercel Deployment Checklist
+One-time setup (already done)
+ Hostinger: WordPress installed at cms.juicednc.com
+ Hostinger: SSL certificate installed for cms.juicednc.com
+ Hostinger DNS: cms A record → 195.179.239.138 (Hostinger)
+ Hostinger DNS: @ A record → 216.198.79.1 (Vercel)
+ Hostinger DNS: Delete AAAA @ record
+ WordPress plugins: WPGraphQL, WPGraphQL for ACF, ACF, custom CPT plugin
+ WordPress Settings → General: Both URLs set to https://cms.juicednc.com
+ Vercel: Project connected to GitHub repo
+ Vercel: Domain juicednc.com added
+ Vercel env vars:
+NEXT_PUBLIC_WORDPRESS_API_URL = https://cms.juicednc.com/graphql
+NEXT_PUBLIC_WC_CHECKOUT_URL = https://cms.juicednc.com/checkout
+Every time you deploy changes
+Make code changes locally (dev server uses juicednc.local)
+Push to GitHub
+Vercel auto-deploys from the branch
+Content updates (no code needed)
+Client edits content in cms.juicednc.com/wp-admin
+Pages auto-refresh via ISR (60s for shop/home, 1hr for herbs/events)
+If something breaks
+Build fails with GraphQL error → Check cms.juicednc.com/graphql is responding
+Site shows old content → ISR cache, wait for revalidate interval or redeploy
+SSL issues on subdomain → Reinstall SSL in Hostinger for cms.juicednc.com

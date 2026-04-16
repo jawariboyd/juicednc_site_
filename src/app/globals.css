@@ -37,6 +37,8 @@ body {
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
 }
 
 /* Editorial defaults — display serif sets the tone */

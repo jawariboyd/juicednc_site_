@@ -312,6 +312,30 @@ Use `/new-query` skill to scaffold both files at once.
 
 ---
 
+## Site Settings (WP-editable global copy)
+
+Site-wide editable strings (like the header announcement) are managed from an
+**ACF Options Page** in WordPress:
+
+- **WP location:** WP Admin → *Site Settings*
+- **GraphQL root:** `siteSettings.siteSettingsFields`
+- **Query:** `GET_SITE_SETTINGS` in [src/lib/queries/site-settings.ts](src/lib/queries/site-settings.ts)
+- **Types:** [src/types/site-settings.ts](src/types/site-settings.ts)
+- **WP setup steps + PHP snippet:** see doc block at the top of
+  `src/lib/queries/site-settings.ts`
+
+### Adding a new editable site-wide field
+
+1. In WP Admin → ACF → *Site Settings* field group: add the field, enable
+   "Show in GraphQL".
+2. Add the field to the `siteSettingsFields { ... }` selection in
+   `GET_SITE_SETTINGS`.
+3. Add the field to `SiteSettingsFields` in `src/types/site-settings.ts`.
+4. Read it in a server component with `getClient().query({ query: GET_SITE_SETTINGS })`
+   and pass a fallback value for when the WP field is empty or unreachable.
+
+---
+
 ## Styling Conventions
 
 - **Tailwind CSS 4** — utility classes for all styling

@@ -7,8 +7,25 @@
 import Link from "next/link";
 import Nav from "./Nav";
 import Logo from "./Logo";
+import { getClient } from "@/lib/apollo/client";
+import { GET_SITE_SETTINGS } from "@/lib/queries/site-settings";
+import type { SiteSettingsQueryResult } from "@/types/site-settings";
 
-export default function Header() {
+const DEFAULT_ANNOUNCEMENT = "Open daily · Two Raleigh locations";
+
+export default async function Header() {
+  let announcement = DEFAULT_ANNOUNCEMENT;
+  try {
+    const { data } = await getClient().query<SiteSettingsQueryResult>({
+      query: GET_SITE_SETTINGS,
+    });
+    const fromWp = data?.siteSettings?.siteSettingsFields?.headerAnnouncement?.trim();
+    if (fromWp) announcement = fromWp;
+  } catch {
+    // WP unreachable or Site Settings options page not configured yet —
+    // fall back to the default copy so the header always renders.
+  }
+
   return (
     <header className="sticky top-0 z-40 bg-brand-cream">
       {/* 1 — utility strip */}
@@ -24,7 +41,7 @@ export default function Header() {
          
           </div>
           <p className="hidden sm:block uppercase tracking-[0.2em] text-[0.66rem]">
-            Open daily · Two Raleigh locations
+            {announcement}
           </p>
           <div className="flex items-center gap-5 text-brand-cream/90">
             <Link href="/events" className="hidden md:inline uppercase tracking-[0.16em] hover:text-white transition-colors">

@@ -116,12 +116,16 @@ function HomeEventCard({
 }
 
 export default async function EventsStrip() {
-  const result = await getClient().query<EventsQueryResult>({
-    query: GET_EVENTS,
-    variables: { first: 100 },
-  });
-
-  const all = result.data?.events.nodes ?? [];
+  let all: Event[] = [];
+  try {
+    const result = await getClient().query<EventsQueryResult>({
+      query: GET_EVENTS,
+      variables: { first: 100 },
+    });
+    all = result.data?.events.nodes ?? [];
+  } catch {
+    // Gracefully handle missing data — renders "No events" state.
+  }
   const upcoming = sortByUpcoming(all).slice(0, 5);
   const [featured, ...rest] = upcoming;
 

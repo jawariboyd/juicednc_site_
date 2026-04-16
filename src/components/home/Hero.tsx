@@ -102,29 +102,29 @@ export default function Hero() {
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" className="w-6 h-6"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-4 2-6 5-10Z"/><path d="M12 13v-4"/></svg>
               ),
-              title: "Open daily",
-              desc: "Stop in any day of the week",
+              title: "Pressed fresh daily",
+              desc: "Small-batch juice, every morning",
             },
             {
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" className="w-6 h-6"><path d="M4 11l1-6h14l1 6"/><path d="M4 11v9h16v-9"/><path d="M9 20v-5h6v5"/></svg>
               ),
-              title: "Visit the shop",
-              desc: "121 Front St, Wilmington NC",
+              title: "Two Raleigh shops",
+              desc: "Pickup & dine-in, 6 days a week",
             },
             {
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" className="w-6 h-6"><path d="M12 21a9 9 0 1 0-9-9"/><path d="M12 12V7"/><path d="M12 12l4 2"/></svg>
               ),
-              title: "Herbalist on staff",
-              desc: "Same-day consults, no appt.",
+              title: "Herbs & wellness",
+              desc: "Teas, tinctures, supplements",
             },
             {
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" className="w-6 h-6"><path d="M4 6h16v13H4z"/><path d="M4 10h16"/><path d="M9 6V3M15 6V3"/></svg>
               ),
-              title: "Weekly workshops",
-              desc: "Tastings, herb walks, classes",
+              title: "Order ahead",
+              desc: "DoorDash & Uber Eats delivery",
             },
           ].map((item, i) => (
             <div key={i} className="flex md:flex-col items-center md:items-center gap-3 md:gap-2 justify-center">

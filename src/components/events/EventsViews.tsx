@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Event } from "@/types/event";
 import { formatTime } from "@/lib/utils/format";
@@ -35,6 +35,19 @@ interface Occ {
 
 export default function EventsViews({ events, occurrences }: EventsViewsProps) {
   const [view, setView] = useState<View>("calendar");
+
+  // Calendar view is desktop-only — kick mobile viewers to list.
+  useEffect(() => {
+    const mql = window.matchMedia("(max-width: 639px)");
+    const apply = () => {
+      if (mql.matches) {
+        setView((v) => (v === "calendar" ? "list" : v));
+      }
+    };
+    apply();
+    mql.addEventListener("change", apply);
+    return () => mql.removeEventListener("change", apply);
+  }, []);
 
   const eventMap = useMemo(() => {
     const m = new Map<string, Event>();
@@ -69,7 +82,7 @@ export default function EventsViews({ events, occurrences }: EventsViewsProps) {
 }
 
 function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
-  const btn = (v: View, label: string) => (
+  const btn = (v: View, label: string, extraClass = "") => (
     <button
       key={v}
       type="button"
@@ -78,7 +91,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
         view === v
           ? "bg-brand-green text-white border-brand-green"
           : "bg-white text-brand-bark border-gray-300 hover:border-brand-green hover:text-brand-green"
-      }`}
+      } ${extraClass}`}
       aria-pressed={view === v}
     >
       {label}
@@ -87,7 +100,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
 
   return (
     <div className="flex gap-2 mb-6" role="group" aria-label="Select view">
-      {btn("calendar", "Calendar")}
+      {btn("calendar", "Calendar", "hidden sm:inline-block")}
       {btn("grid", "Grid")}
       {btn("list", "List")}
     </div>

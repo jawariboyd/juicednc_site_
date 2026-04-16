@@ -61,7 +61,19 @@ export default async function MenuPage() {
     else otherGroup.items.push(item);
   }
 
+  const bestSellers = items.filter((i) => i.menuItemFields?.featured === true);
+  const bestSellersGroup: MenuSectionGroup | null =
+    bestSellers.length > 0
+      ? {
+          title: "Best Sellers",
+          slug: "best-sellers",
+          description: null,
+          items: bestSellers,
+        }
+      : null;
+
   const groups: MenuSectionGroup[] = [
+    ...(bestSellersGroup ? [bestSellersGroup] : []),
     ...Array.from(buckets.values()).filter((g) => g.items.length > 0),
     ...(otherGroup.items.length > 0 ? [otherGroup] : []),
   ];

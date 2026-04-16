@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
         hostname: "juicednc.local",
         pathname: "/wp-content/uploads/**",
       },
-  
+      {
+        protocol: "https",
+        hostname: "cms.juicednc.com",
+        pathname: "/wp-content/uploads/**",
+      },
       {
         protocol: "https",
         hostname: "images.unsplash.com",

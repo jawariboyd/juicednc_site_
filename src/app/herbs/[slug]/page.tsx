@@ -1,6 +1,6 @@
 /**
  * Herb detail page — statically generated at build time via generateStaticParams,
- * then revalidated every hour (ISR). Calls notFound() if the slug is unknown.
+ * then revalidated every 30 seconds (ISR). Calls notFound() if the slug is unknown.
  * Renders the full HerbDetail layout and injects JSON-LD Article structured data.
  */
 import type { Metadata } from "next";
@@ -11,7 +11,7 @@ import type { SingleHerbQueryResult, HerbsQueryResult } from "@/types/herb";
 import HerbDetail from "@/components/herbs/HerbDetail";
 import { stripHtml, buildHerbJsonLd } from "@/lib/utils/seo";
 
-export const revalidate = 3600;
+export const revalidate = 30;
 
 /** Pre-build all published herb pages at build time. */
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {

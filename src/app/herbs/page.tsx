@@ -13,7 +13,7 @@ import type { HerbsQueryResult, Herb } from "@/types/herb";
 import HerbGrid from "@/components/herbs/HerbGrid";
 import HerbFilterBar from "@/components/herbs/HerbFilterBar";
 
-export const revalidate = 3600;
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: "Herb Library",

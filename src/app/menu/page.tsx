@@ -20,7 +20,7 @@ import MenuSection, {
 import MenuFilterable from "@/components/menu/MenuFilterable";
 import DeliveryLinks from "@/components/visit/DeliveryLinks";
 
-export const revalidate = 3600;
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: "Menu",

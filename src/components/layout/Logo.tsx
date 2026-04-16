@@ -29,7 +29,7 @@ export default function Logo({ href = "/", className, tone = "bark" }: LogoProps
         width={220}
         height={140}
         priority
-        className="h-16 md:h-20 w-auto"
+        className="h-20 md:h-24 w-auto"
       />
     </Link>
   );

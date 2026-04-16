@@ -94,6 +94,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         occurrences={expandOccurrences(
           events,
           new Date(new Date().getFullYear(), 11, 31, 23, 59, 59),
+          new Date(),
+          // Include 6 months of past occurrences so users can navigate
+          // backward through the weekly grid and see historical events.
+          new Date(new Date().getFullYear(), new Date().getMonth() - 6, 1),
         ).map((o) => ({
           iso: o.iso,
           eventId: o.event.id,

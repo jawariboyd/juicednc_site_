@@ -65,6 +65,25 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
     }
   };
 
+  // Touch swipe — horizontal gestures only, so vertical page scroll isn't hijacked.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const SWIPE_THRESHOLD = 50;
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) next();
+    else prev();
+  };
+
   return (
     <div
       ref={regionRef}
@@ -77,7 +96,9 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="absolute inset-0 outline-none"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      className="absolute inset-0 outline-none touch-pan-y"
     >
       {/* Slides */}
       {slides.map((slide, i) => {

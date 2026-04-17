@@ -12,7 +12,7 @@ import Link from "next/link";
 import { getClient } from "@/lib/apollo/client";
 import { GET_EVENTS } from "@/lib/queries/events";
 import type { Event, EventsQueryResult } from "@/types/event";
-import { resolveUpcomingDate, sortByUpcoming } from "@/lib/utils/event-dates";
+import { normalizeDaysOfWeek, resolveUpcomingDate, sortByUpcoming } from "@/lib/utils/event-dates";
 import { formatTime } from "@/lib/utils/format";
 import { stripHtml } from "@/lib/utils/seo";
 
@@ -29,7 +29,8 @@ function HomeEventCard({
   // here — but guard for type-safety.
   if (!when) return null;
 
-  const isRecurring = !fields?.eventDate && !!fields?.dayOfWeek;
+  const days = normalizeDaysOfWeek(fields?.dayOfWeek);
+  const isRecurring = !fields?.eventDate && days.length > 0;
   const month = when.toLocaleString("en-US", { month: "short" }).toUpperCase();
   const day = when.getDate().toString().padStart(2, "0");
   const weekday = when.toLocaleString("en-US", { weekday: "long" });

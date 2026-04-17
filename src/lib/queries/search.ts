@@ -101,7 +101,7 @@ export interface EventSearchResult {
   excerpt: string | null;
   featuredImage: { node: SearchResultImage } | null;
   eventFields: {
-    dayOfWeek: string | null;
+    dayOfWeek: string[] | null;
     startTime: string | null;
     location: string | null;
   } | null;

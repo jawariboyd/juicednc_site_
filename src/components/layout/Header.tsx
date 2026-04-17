@@ -7,41 +7,47 @@
 import Link from "next/link";
 import Nav from "./Nav";
 import Logo from "./Logo";
+import AnnouncementRotator from "./AnnouncementRotator";
 import { getClient } from "@/lib/apollo/client";
 import { GET_SITE_SETTINGS } from "@/lib/queries/site-settings";
+import { GET_SITE_ANNOUNCEMENTS } from "@/lib/queries/site-announcements";
+import { GET_EVENTS } from "@/lib/queries/events";
+import { resolveActiveAnnouncements } from "@/lib/utils/site-announcements";
 import type { SiteSettingsQueryResult } from "@/types/site-settings";
+import type { SiteAnnouncementsQueryResult } from "@/types/site-announcement";
+import type { EventsQueryResult } from "@/types/event";
 
 const DEFAULT_ANNOUNCEMENT = "Open daily · Two Raleigh locations";
-const THURSDAY_ANNOUNCEMENT = "Open Mic Tonight at 8PM! · 434 Hill St ";
-
-/** Returns true if it's currently Thursday in the shop's local timezone (NC). */
-function isThursdayInRaleigh(now: Date = new Date()): boolean {
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: "America/New_York",
-  }).format(now);
-  return weekday === "Thursday";
-}
 
 export default async function Header() {
-  let announcement = DEFAULT_ANNOUNCEMENT;
-  try {
-    const { data } = await getClient().query<SiteSettingsQueryResult>({
-      query: GET_SITE_SETTINGS,
-    });
-    const fromWp = data?.siteSettings?.siteSettingsFields?.headerAnnouncement?.trim();
-    if (fromWp) announcement = fromWp;
-  } catch {
-    // WP unreachable or Site Settings options page not configured yet —
-    // fall back to the default copy so the header always renders.
-  }
+  const client = getClient();
+  const [settingsResult, announcementsResult, eventsResult] = await Promise.all([
+    client
+      .query<SiteSettingsQueryResult>({ query: GET_SITE_SETTINGS })
+      .catch(() => null),
+    client
+      .query<SiteAnnouncementsQueryResult>({ query: GET_SITE_ANNOUNCEMENTS })
+      .catch(() => null),
+    client
+      .query<EventsQueryResult>({ query: GET_EVENTS })
+      .catch(() => null),
+  ]);
 
-  // Thursday-specific override. Note: announcement freshness is bounded by the
-  // current page's `revalidate` window, so it may lag the actual day rollover
-  // by up to that interval.
-  if (isThursdayInRaleigh()) {
-    announcement = THURSDAY_ANNOUNCEMENT;
-  }
+  // Freshness is bounded by the current page's `revalidate` window, so the
+  // shown copy can lag a schedule boundary by up to that interval.
+  const active = resolveActiveAnnouncements(
+    announcementsResult?.data?.siteAnnouncements?.nodes ?? [],
+    eventsResult?.data?.events?.nodes ?? [],
+  );
+
+  const fallback =
+    settingsResult?.data?.siteSettings?.siteSettingsFields?.headerAnnouncement?.trim() ||
+    DEFAULT_ANNOUNCEMENT;
+
+  const items =
+    active.length > 0
+      ? active.map((a) => ({ text: a.text, key: a.key }))
+      : [{ text: fallback, key: "fallback" }];
 
   return (
     <header className="sticky top-0 z-40 bg-brand-cream">
@@ -54,9 +60,7 @@ export default async function Header() {
             <span className="uppercase tracking-[0.16em]">Events</span>
             <span className="uppercase tracking-[0.16em]">Visit</span>
           </div>
-          <p className="flex-1 min-w-0 truncate text-center uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[0.6rem] sm:text-[0.66rem] px-3">
-            {announcement}
-          </p>
+          <AnnouncementRotator items={items} />
           <div className="flex items-center gap-5 text-brand-cream/90">
             <Link href="/events" className="hidden md:inline uppercase tracking-[0.16em] hover:text-white transition-colors">
               Events

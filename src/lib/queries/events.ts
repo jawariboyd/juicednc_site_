@@ -37,11 +37,15 @@ export const EVENT_CARD_FRAGMENT = gql`
     eventFields {
       dayOfWeek
       eventDate
+      endDate
       startTime
       endTime
       location
       cost
       signUpUrl
+      monthlyOrdinals
+      showAsAnnouncement
+      announcementText
     }
   }
 `;
@@ -96,11 +100,16 @@ export const GET_EVENT = gql`
       }
       eventFields {
         dayOfWeek
+        eventDate
+        endDate
         startTime
         endTime
         location
         cost
         signUpUrl
+        monthlyOrdinals
+        showAsAnnouncement
+        announcementText
       }
     }
   }

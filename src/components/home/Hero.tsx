@@ -20,7 +20,7 @@ const SLIDES: HeroSlide[] = [
     subhead:
       "Smoothies, juices, and small plates ready when you walk in — pickup or delivery from both Raleigh shops.",
     primary: { label: "Order pickup or delivery", href: "/visit" },
-    secondary: { label: "See the menu", href: "/menu" },
+    secondary: { label: "View our menu highlights", href: "/menu" },
   },
   {
     id: "open-mic",
@@ -28,9 +28,9 @@ const SLIDES: HeroSlide[] = [
     headline: "Open mic night,",
     headlineItalic: "every Thursday at 8.",
     subhead:
-      "Acoustic sets, spoken word, and the occasional tarot reader. Bring an instrument or just yourself — all are welcome.",
+      "Acoustic sets, spoken word, and the occasional break dancer. Bring an instrument or just yourself — all are welcome.",
     primary: { label: "Plan your visit", href: "/visit" },
-    secondary: { label: "See what's on this week", href: "/events" },
+    secondary: { label: "View the full schedule", href: "/events" },
   },
   {
     id: "herb-library",
@@ -38,13 +38,17 @@ const SLIDES: HeroSlide[] = [
     headline: "A field guide to",
     headlineItalic: "every plant we carry.",
     subhead:
-      "What each herb does, how to prepare it, and when to skip it — written by our in-house herbalist and updated as we learn more.",
+      "What each herb does, how to prepare it, and when to skip it.",
     primary: { label: "Open the library", href: "/herbs" },
   },
   
 ];
 
 export default function Hero() {
+  // Open mic is a Thursday-only promo; hide the slide the rest of the week.
+  const isThursday = new Date().getDay() === 4;
+  const slides = isThursday ? SLIDES : SLIDES.filter((s) => s.id !== "open-mic");
+
   return (
     <section className="relative bg-brand-cream">
       {/* Image + overlay frame */}
@@ -91,7 +95,7 @@ export default function Hero() {
         </div>
 
         {/* Interactive slide content */}
-        <HeroSlider slides={SLIDES} />
+        <HeroSlider slides={slides} />
       </div>
 
       {/* Benefits strip */}

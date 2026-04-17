@@ -11,6 +11,7 @@ import Image from "next/image";
 import { getClient } from "@/lib/apollo/client";
 import { GLOBAL_SEARCH, type GlobalSearchResult } from "@/lib/queries/search";
 import { stripHtml } from "@/lib/utils/seo";
+import { formatCadence, normalizeDaysOfWeek } from "@/lib/utils/event-dates";
 
 export const revalidate = 60;
 
@@ -133,10 +134,9 @@ export default async function SearchPage({
           {eventCount > 0 && (
             <ResultSection title="Events" count={eventCount} viewAllHref="/events">
               {results!.events.nodes.map((ev) => {
-                const whenParts = [
-                  ev.eventFields?.dayOfWeek,
-                  ev.eventFields?.startTime,
-                ].filter(Boolean);
+                const days = normalizeDaysOfWeek(ev.eventFields?.dayOfWeek);
+                const cadence = days.length > 0 ? formatCadence(days) : null;
+                const whenParts = [cadence, ev.eventFields?.startTime].filter(Boolean);
                 return (
                   <ResultCard
                     key={ev.id}

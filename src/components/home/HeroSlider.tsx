@@ -128,20 +128,20 @@ export default function HeroSlider({ slides, interval = 7000 }: Props) {
                 <p className="mt-6 max-w-lg text-lg text-brand-bark/85 leading-relaxed">
                   {slide.subhead}
                 </p>
-                <div className="mt-10 flex flex-wrap items-center gap-4">
+                <div className="mt-8 md:mt-10 flex flex-col sm:flex-row sm:items-stretch gap-3">
                   <Link
                     href={slide.primary.href}
-                    className="group inline-flex items-center gap-3 bg-brand-gold hover:bg-brand-bark text-brand-cream px-8 py-4 text-sm font-semibold tracking-[0.2em] uppercase transition-colors rounded-full"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold hover:bg-brand-bark text-brand-cream px-6 py-3 text-[0.72rem] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
                   >
                     {slide.primary.label}
-                    <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-3 transition-transform group-hover:translate-x-1">
+                    <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-2.5 transition-transform group-hover:translate-x-1">
                       <path d="M0 6h17M12 1l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </Link>
                   {slide.secondary && (
                     <Link
                       href={slide.secondary.href}
-                      className="inline-flex items-center gap-2 text-sm font-semibold tracking-[0.18em] uppercase text-brand-bark border-b-2 border-brand-bark/40 hover:border-brand-green hover:text-brand-green pb-1 transition-colors"
+                      className="inline-flex items-center justify-center rounded-full border border-brand-bark/30 bg-transparent px-6 py-3 text-[0.72rem] sm:text-xs font-semibold tracking-[0.18em] uppercase text-brand-bark hover:border-brand-green hover:text-brand-green transition-colors"
                     >
                       {slide.secondary.label}
                     </Link>

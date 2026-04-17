@@ -5,6 +5,7 @@
  */
 import type { EventFields as EventFieldsType } from "@/types/event";
 import { formatTime, formatDateOnly } from "@/lib/utils/format";
+import { formatCadence, normalizeDaysOfWeek } from "@/lib/utils/event-dates";
 
 interface EventFieldsProps {
   fields: EventFieldsType;
@@ -15,19 +16,23 @@ export default function EventFields({ fields }: EventFieldsProps) {
   const end = formatTime(fields.endTime);
   const timeRange = start && end ? `${start} – ${end}` : start;
 
+  const days = normalizeDaysOfWeek(fields.dayOfWeek);
   const hasContent =
-    fields.dayOfWeek ||
+    days.length > 0 ||
     fields.eventDate ||
     fields.startTime ||
     fields.location ||
     fields.cost ||
     fields.signUpUrl;
 
-  // One-off events (eventDate set) show the specific date; otherwise "Every <day>".
+  // One-off events (eventDate set) show the specific date or a range for
+  // multi-day runs; otherwise a cadence label like "Every Mon, Wed & Fri".
   const whenLabel = fields.eventDate
-    ? formatDateOnly(fields.eventDate)
-    : fields.dayOfWeek
-    ? `Every ${fields.dayOfWeek}`
+    ? fields.endDate && fields.endDate !== fields.eventDate
+      ? `${formatDateOnly(fields.eventDate)} – ${formatDateOnly(fields.endDate)}`
+      : formatDateOnly(fields.eventDate)
+    : days.length > 0
+    ? formatCadence(days)
     : null;
 
   if (!hasContent) return null;
@@ -37,34 +42,34 @@ export default function EventFields({ fields }: EventFieldsProps) {
       <dl className="grid grid-cols-2 gap-6 text-sm">
         {whenLabel && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-gray-400 mb-0.5">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-green mb-1">
               When
             </dt>
-            <dd className="text-gray-700">{whenLabel}</dd>
+            <dd className="text-brand-bark font-medium">{whenLabel}</dd>
           </div>
         )}
         {timeRange && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-gray-400 mb-0.5">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-green mb-1">
               Time
             </dt>
-            <dd className="text-gray-700">{timeRange}</dd>
+            <dd className="text-brand-bark font-medium">{timeRange}</dd>
           </div>
         )}
         {fields.location && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-gray-400 mb-0.5">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-green mb-1">
               Location
             </dt>
-            <dd className="text-gray-700">{fields.location}</dd>
+            <dd className="text-brand-bark font-medium">{fields.location}</dd>
           </div>
         )}
         {fields.cost && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-gray-400 mb-0.5">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-green mb-1">
               Cost
             </dt>
-            <dd className="text-gray-700">{fields.cost}</dd>
+            <dd className="text-brand-bark font-medium">{fields.cost}</dd>
           </div>
         )}
       </dl>

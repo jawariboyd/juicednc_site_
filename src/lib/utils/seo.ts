@@ -4,6 +4,7 @@
  */
 import type { Herb } from "@/types/herb";
 import type { Event } from "@/types/event";
+import { formatCadence, normalizeDaysOfWeek } from "@/lib/utils/event-dates";
 
 /**
  * Strips HTML tags from a string — useful for converting WooCommerce/WP rich text
@@ -43,9 +44,10 @@ export function buildEventJsonLd(event: Event): object {
   const fields = event.eventFields;
   const isOneOff = Boolean(fields?.eventDate);
 
+  const days = normalizeDaysOfWeek(fields?.dayOfWeek);
   const whenParts: string[] = [];
   if (fields?.eventDate) whenParts.push(fields.eventDate);
-  else if (fields?.dayOfWeek) whenParts.push(`Every ${fields.dayOfWeek}`);
+  else if (days.length > 0) whenParts.push(formatCadence(days));
   if (fields?.startTime) whenParts.push(fields.startTime);
   const when = whenParts.join(" at ");
   const baseDescription = stripHtml(event.excerpt);
@@ -57,6 +59,11 @@ export function buildEventJsonLd(event: Event): object {
       ? `${fields.eventDate}T${fields.startTime.length === 5 ? fields.startTime + ":00" : fields.startTime}`
       : fields.eventDate
     : undefined;
+  const endDate = isOneOff && fields?.endDate
+    ? fields.endTime
+      ? `${fields.endDate}T${fields.endTime.length === 5 ? fields.endTime + ":00" : fields.endTime}`
+      : fields.endDate
+    : undefined;
 
   return {
     "@context": "https://schema.org",
@@ -65,12 +72,13 @@ export function buildEventJsonLd(event: Event): object {
     description,
     image: event.featuredImage?.node.sourceUrl,
     startDate,
+    endDate,
     eventSchedule:
-      !isOneOff && fields?.dayOfWeek
+      !isOneOff && days.length > 0
         ? {
             "@type": "Schedule",
             repeatFrequency: "P1W",
-            byDay: `https://schema.org/${fields.dayOfWeek}`,
+            byDay: days.map((d) => `https://schema.org/${d}`),
           }
         : undefined,
     location: fields?.location

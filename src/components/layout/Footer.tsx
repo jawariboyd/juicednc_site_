@@ -88,34 +88,36 @@ export default function Footer() {
             Visit
           </Link>
           <div className="space-y-5">
-            {LOCATIONS.map((loc) => (
-              <address
-                key={loc.label}
-                className="not-italic text-sm text-brand-bark/80 leading-relaxed"
-              >
-                <p className="font-semibold text-brand-bark">{loc.label}</p>
-                <p>{loc.address}</p>
-                <p>{loc.cityStateZip}</p>
-                <p className="mt-1">
-                  <a
-                    href={loc.phoneHref}
-                    className="hover:text-brand-green transition-colors"
-                  >
-                    {loc.phone}
-                  </a>
-                </p>
-                {(loc.doorDashUrl || loc.uberEatsUrl) && (
-                  <div className="mt-2">
-                    <DeliveryLinks
-                      variant="compact"
-                      doorDashUrl={loc.doorDashUrl}
-                      uberEatsUrl={loc.uberEatsUrl}
-                      locationName={loc.label}
-                    />
-                  </div>
-                )}
-              </address>
-            ))}
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-5">
+              {LOCATIONS.map((loc) => (
+                <address
+                  key={loc.label}
+                  className="not-italic text-sm text-brand-bark/80 leading-relaxed"
+                >
+                  <p className="font-semibold text-brand-bark">{loc.label}</p>
+                  <p>{loc.address}</p>
+                  <p>{loc.cityStateZip}</p>
+                  <p className="mt-0.5">
+                    <a
+                      href={loc.phoneHref}
+                      className="hover:text-brand-green transition-colors"
+                    >
+                      {loc.phone}
+                    </a>
+                  </p>
+                  {(loc.doorDashUrl || loc.uberEatsUrl) && (
+                    <div className="mt-2">
+                      <DeliveryLinks
+                        variant="compact"
+                        doorDashUrl={loc.doorDashUrl}
+                        uberEatsUrl={loc.uberEatsUrl}
+                        locationName={loc.label}
+                      />
+                    </div>
+                  )}
+                </address>
+              ))}
+            </div>
             <p className="text-sm text-brand-bark/80">
               <a
                 href="mailto:support@juicednc.com"

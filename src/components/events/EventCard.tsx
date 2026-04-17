@@ -7,7 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Event } from "@/types/event";
 import { formatTime, formatDateOnly } from "@/lib/utils/format";
-import { resolveUpcomingDate } from "@/lib/utils/event-dates";
+import { formatCadence, normalizeDaysOfWeek, resolveUpcomingDate } from "@/lib/utils/event-dates";
 
 interface EventCardProps {
   event: Event;
@@ -52,10 +52,13 @@ export default function EventCard({ event, priority = false, occurrenceIso }: Ev
   // One-offs show their explicit date. Recurring events also show the next
   // concrete occurrence alongside an "Every {day}" cadence label so readers
   // know both when it repeats and the upcoming instance.
-  const isRecurring = !fields?.eventDate && !!fields?.dayOfWeek;
+  const days = normalizeDaysOfWeek(fields?.dayOfWeek);
+  const isRecurring = !fields?.eventDate && days.length > 0;
   const occurrenceDate = occurrenceIso ? new Date(occurrenceIso) : resolveUpcomingDate(event);
   const dateLabel = fields?.eventDate
-    ? formatDateOnly(fields.eventDate)
+    ? fields.endDate && fields.endDate !== fields.eventDate
+      ? `${formatDateOnly(fields.eventDate)} – ${formatDateOnly(fields.endDate)}`
+      : formatDateOnly(fields.eventDate)
     : occurrenceDate
     ? formatDateOnly(
         `${occurrenceDate.getFullYear()}-${String(occurrenceDate.getMonth() + 1).padStart(2, "0")}-${String(
@@ -63,7 +66,7 @@ export default function EventCard({ event, priority = false, occurrenceIso }: Ev
         ).padStart(2, "0")}`,
       )
     : null;
-  const cadenceLabel = isRecurring ? `Every ${fields!.dayOfWeek}` : null;
+  const cadenceLabel = isRecurring ? formatCadence(days) : null;
 
   return (
     <article className="group flex flex-col rounded-lg overflow-hidden border border-gray-200 hover:border-brand-green transition-colors bg-white">

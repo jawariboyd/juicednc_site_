@@ -17,7 +17,7 @@ const NAV_LINKS = [
   { href: "/menu", label: "Menu Highlights" },
   { href: "/visit", label: "Visit" },
   { href: "/events", label: "Events" },
-  { href: "/herbs", label: "Library" },
+  { href: "/herbs", label: "Herb Library" },
 ];
 
 interface OrderLink {

@@ -11,6 +11,7 @@
 import type { Event } from "@/types/event";
 import EventCard from "./EventCard";
 import { formatTime, formatDate } from "@/lib/utils/format";
+import { normalizeDaysOfWeek } from "@/lib/utils/event-dates";
 
 const DAYS = [
   "Monday",
@@ -64,7 +65,10 @@ export default function WeeklySchedule({ events }: WeeklyScheduleProps) {
   for (const event of events) {
     const date = event.eventFields?.eventDate;
     if (date) {
-      if (date >= today) oneOffs.push(event);
+      // Multi-day runs stay in the "upcoming special events" list through
+      // their final day, not just their start date.
+      const runEnd = event.eventFields?.endDate ?? date;
+      if (runEnd >= today) oneOffs.push(event);
     } else {
       recurring.push(event);
     }
@@ -76,12 +80,15 @@ export default function WeeklySchedule({ events }: WeeklyScheduleProps) {
   const otherRecurring: Event[] = [];
 
   for (const event of recurring) {
-    const day = event.eventFields?.dayOfWeek;
-    if (day && buckets.has(day)) {
-      buckets.get(day)!.push(event);
-    } else {
+    const days = normalizeDaysOfWeek(event.eventFields?.dayOfWeek);
+    const placed = days.filter((day) => buckets.has(day));
+    if (placed.length === 0) {
       otherRecurring.push(event);
+      continue;
     }
+    // A multi-day event (e.g. MWF) appears in each matching day bucket so the
+    // "This Week" view surfaces it under every day it runs.
+    for (const day of placed) buckets.get(day)!.push(event);
   }
 
   const daySections: Array<{ day: string; events: Event[] }> = [];

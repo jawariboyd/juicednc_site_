@@ -6,14 +6,33 @@
 import Image from "next/image";
 import type { Event } from "@/types/event";
 import EventFields from "./EventFields";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 interface EventDetailProps {
   event: Event;
 }
 
 export default function EventDetail({ event }: EventDetailProps) {
+  const primaryCategory = event.eventCategories.nodes[0];
+  const crumbs = [
+    { label: "Home", href: "/" },
+    { label: "Events", href: "/events" },
+    ...(primaryCategory
+      ? [
+          {
+            label: primaryCategory.name,
+            href: `/events?category=${encodeURIComponent(primaryCategory.slug)}`,
+          },
+        ]
+      : []),
+    { label: event.title },
+  ];
+
   return (
     <div className="container mx-auto px-4 py-10">
+      <div className="mb-6">
+        <Breadcrumbs items={crumbs} />
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         {/* Featured image — object-contain so tall flyers display in full without cropping. */}
         <div className="relative w-full bg-brand-cream rounded-lg overflow-hidden flex items-center justify-center">
@@ -57,7 +76,7 @@ export default function EventDetail({ event }: EventDetailProps) {
               {event.eventCategories.nodes.map((cat) => (
                 <span
                   key={cat.slug}
-                  className="text-xs text-gray-500 uppercase tracking-wider"
+                  className="text-xs font-semibold text-brand-green uppercase tracking-wider"
                 >
                   {cat.name}
                 </span>
@@ -72,7 +91,7 @@ export default function EventDetail({ event }: EventDetailProps) {
           {event.content && (
             <div className="border-t border-gray-200 pt-6">
               <div
-                className="text-gray-600 leading-relaxed prose prose-sm max-w-none"
+                className="text-brand-bark/90 leading-relaxed prose prose-sm max-w-none prose-p:text-brand-bark/90 prose-headings:text-brand-bark prose-strong:text-brand-bark prose-a:text-brand-green"
                 dangerouslySetInnerHTML={{ __html: event.content }}
               />
             </div>

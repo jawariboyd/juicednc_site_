@@ -161,24 +161,35 @@ function WeeklyGrid({ occs }: { occs: Occ[] }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <button
-          type="button"
-          onClick={prev}
-          disabled={!hasPrev}
-          className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
-        >
-          ← Prev week
-        </button>
-        <h3 className="text-lg font-display text-brand-bark">{label}</h3>
-        <button
-          type="button"
-          onClick={next}
-          disabled={!hasNext}
-          className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
-        >
-          Next week →
-        </button>
+      <div className="mb-4 space-y-3">
+        <h3 className="text-lg font-display text-brand-bark text-center sm:hidden">
+          {label}
+        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={prev}
+            disabled={!hasPrev}
+            aria-label="Previous week"
+            className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
+          >
+            <span className="sm:hidden">← Prev</span>
+            <span className="hidden sm:inline">← Prev week</span>
+          </button>
+          <h3 className="hidden sm:block text-lg font-display text-brand-bark">
+            {label}
+          </h3>
+          <button
+            type="button"
+            onClick={next}
+            disabled={!hasNext}
+            aria-label="Next week"
+            className="px-3 py-1 text-sm border rule border-gray-300 hover:border-brand-green hover:text-brand-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-inherit"
+          >
+            <span className="sm:hidden">Next →</span>
+            <span className="hidden sm:inline">Next week →</span>
+          </button>
+        </div>
       </div>
 
       {weekOccs.length === 0 ? (
@@ -349,7 +360,16 @@ function Pagination({
 
 // ── List view ────────────────────────────────────────────────────────────
 
+function keyFor(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+}
+
 function ListView({ occs }: { occs: Occ[] }) {
+  const today = new Date();
+  const todayKey = keyFor(today);
+
   if (occs.length === 0) {
     return <div className="text-center py-10 text-gray-500">No upcoming events.</div>;
   }
@@ -375,19 +395,32 @@ function ListView({ occs }: { occs: Occ[] }) {
               const dayNum = o.date.getDate();
               const dayName = o.date.toLocaleDateString("en-US", { weekday: "short" });
               const time = formatTime(fields?.startTime);
+              const occKey = `${o.date.getFullYear()}-${String(
+                o.date.getMonth() + 1,
+              ).padStart(2, "0")}-${String(o.date.getDate()).padStart(2, "0")}`;
+              const isToday = occKey === todayKey;
               return (
                 <li key={`${o.event.id}-${o.iso}`}>
                   <Link
                     href={`/events/${o.event.slug}`}
-                    className="flex items-center gap-4 py-3 px-2 hover:bg-brand-cream/60 transition-colors"
+                    className={`flex items-center gap-4 py-3 px-2 transition-colors ${
+                      isToday
+                        ? "bg-brand-green/10 hover:bg-brand-green/15"
+                        : "hover:bg-brand-cream/60"
+                    }`}
                   >
                     <div className="flex flex-col items-center w-14 shrink-0 text-brand-green">
                       <span className="text-xs uppercase tracking-wide">{dayName}</span>
                       <span className="text-2xl font-display leading-none">{dayNum}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-brand-bark truncate">
-                        {o.event.title}
+                      <p className="font-medium text-brand-bark truncate flex items-center gap-2">
+                        <span className="truncate">{o.event.title}</span>
+                        {isToday && (
+                          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] bg-brand-green text-white rounded px-1.5 py-0.5">
+                            Today
+                          </span>
+                        )}
                       </p>
                       <p className="text-xs text-gray-500 truncate">
                         {time}
